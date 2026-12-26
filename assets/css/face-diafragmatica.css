@@ -600,6 +600,11 @@ body.dark-mode .tour-buttons {
     border-color: var(--accent) !important;
     pointer-events: none !important; /* Trava cliques no elemento destacado */
 }
+body.dark-mode .tour-highlight,
+html.dark-mode .tour-highlight {
+    box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.78), 0 0 18px 4px rgba(56, 189, 248, 0.85), 0 0 0 3px #38BDF8 !important;
+    border-color: #38BDF8 !important;
+}
 
 /* CURSOR VIRTUAL DE ANIMAÇÃO */
 .virtual-cursor {
@@ -615,10 +620,11 @@ body.dark-mode .tour-buttons {
     transform: translate(-50%, -50%);
     display: none;
 }
-body.dark-mode .virtual-cursor {
-    background: rgba(255, 82, 82, 0.4);
-    border-color: #FF5252;
-    box-shadow: 0 0 10px rgba(255, 82, 82, 0.6);
+body.dark-mode .virtual-cursor,
+html.dark-mode .virtual-cursor {
+    background: rgba(56, 189, 248, 0.38);
+    border-color: #38BDF8;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.9), 0 0 4px #FFFFFF;
 }
 
 .virtual-cursor.clicking {
@@ -639,8 +645,10 @@ body.dark-mode .virtual-cursor {
     z-index: 10001;
     animation: ripple-out 0.5s ease-out forwards;
 }
-body.dark-mode .virtual-ripple {
-    border-color: #FF5252;
+body.dark-mode .virtual-ripple,
+html.dark-mode .virtual-ripple {
+    border-color: #38BDF8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
 }
 
 @keyframes ripple-out {
