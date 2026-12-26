@@ -10,6 +10,15 @@ const Auth = (function() {
     let currentUser = null;
     let lastActivityUpdate = 0;
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // Atualizar o timestamp de atividade do aluno no LocalStorage
     function trackUserActivity() {
         const now = Date.now();
@@ -709,7 +718,7 @@ const Auth = (function() {
             try {
                 const { data, error } = await supabaseClient
                     .from('user_stats')
-                    .select('*')
+                    .select('user_id, name, matricula, weekly_week_id, weekly_simulados_correct, weekly_simulados_wrong, weekly_simulados_total_done, weekly_simulados_total_time_seconds, weekly_flashcards_correct, weekly_flashcards_wrong')
                     .limit(50);
                 
                 if (data && !error) {
@@ -820,9 +829,9 @@ const Auth = (function() {
                 ${top2 ? `
                     <div class="podium-card rank-2">
                         <div class="podium-crown" style="font-weight:900; color:#94A3B8; font-size:1.1rem;">2º</div>
-                        <div class="podium-avatar">${(top2.displayName || 'A').charAt(0).toUpperCase()}</div>
-                        <div class="podium-name">${top2.displayName.split(' ')[0]}</div>
-                        <div class="podium-mat">Mat: ${top2.displayMat || 'Aluno'}</div>
+                        <div class="podium-avatar">${escapeHtml((top2.displayName || 'A').charAt(0).toUpperCase())}</div>
+                        <div class="podium-name">${escapeHtml(top2.displayName.split(' ')[0])}</div>
+                        <div class="podium-mat">Mat: ${escapeHtml(top2.displayMat || 'Aluno')}</div>
                         <div class="podium-score-pill">${top2.xpScore} XP</div>
                     </div>
                 ` : `
@@ -836,9 +845,9 @@ const Auth = (function() {
                 ${top1 ? `
                     <div class="podium-card rank-1">
                         <div class="podium-crown" style="font-weight:900; color:#F59E0B; font-size:1.3rem;">1º</div>
-                        <div class="podium-avatar">${(top1.displayName || 'A').charAt(0).toUpperCase()}</div>
-                        <div class="podium-name">${top1.displayName.split(' ')[0]}</div>
-                        <div class="podium-mat">Mat: ${top1.displayMat || 'Aluno'}</div>
+                        <div class="podium-avatar">${escapeHtml((top1.displayName || 'A').charAt(0).toUpperCase())}</div>
+                        <div class="podium-name">${escapeHtml(top1.displayName.split(' ')[0])}</div>
+                        <div class="podium-mat">Mat: ${escapeHtml(top1.displayMat || 'Aluno')}</div>
                         <div class="podium-score-pill">${top1.xpScore} XP</div>
                     </div>
                 ` : `
@@ -852,9 +861,9 @@ const Auth = (function() {
                 ${top3 ? `
                     <div class="podium-card rank-3">
                         <div class="podium-crown" style="font-weight:900; color:#B45309; font-size:1.1rem;">3º</div>
-                        <div class="podium-avatar">${(top3.displayName || 'A').charAt(0).toUpperCase()}</div>
-                        <div class="podium-name">${top3.displayName.split(' ')[0]}</div>
-                        <div class="podium-mat">Mat: ${top3.displayMat || 'Aluno'}</div>
+                        <div class="podium-avatar">${escapeHtml((top3.displayName || 'A').charAt(0).toUpperCase())}</div>
+                        <div class="podium-name">${escapeHtml(top3.displayName.split(' ')[0])}</div>
+                        <div class="podium-mat">Mat: ${escapeHtml(top3.displayMat || 'Aluno')}</div>
                         <div class="podium-score-pill">${top3.xpScore} XP</div>
                     </div>
                 ` : `
@@ -881,7 +890,7 @@ const Auth = (function() {
                 tableRowsHtml += `
                     <tr class="${isMe ? 'current-user-row' : ''}">
                         <td><span class="rank-badge ${rankClass}">#${idx + 1}</span></td>
-                        <td><strong>${st.displayName}</strong> ${st.displayMat ? `<br><small style="color: var(--text-muted); font-size:0.75rem;">Mat: ${st.displayMat}</small>` : ''} ${isMe ? ' <span style="font-size:0.75rem; background: #F59E0B; color: white; padding: 2px 6px; border-radius: 8px;">Você</span>' : ''}</td>
+                        <td><strong>${escapeHtml(st.displayName)}</strong> ${st.displayMat ? `<br><small style="color: var(--text-muted); font-size:0.75rem;">Mat: ${escapeHtml(st.displayMat)}</small>` : ''} ${isMe ? ' <span style="font-size:0.75rem; background: #F59E0B; color: white; padding: 2px 6px; border-radius: 8px;">Você</span>' : ''}</td>
                         <td><span style="color: #F59E0B; font-weight:800;">${st.avgSecPerQ !== '-' ? `${st.avgSecPerQ}s / quest.` : '-'}</span></td>
                         <td><span style="color: #10B981; font-weight:800;">${st.weeklySimAcc || 0} acertos</span></td>
                         <td><span style="color: #38BDF8; font-weight:800;">${st.weeklyFlashAcc || 0} acertos</span></td>

@@ -173,6 +173,28 @@ const Tracker = (function() {
                     stats.simulados.totalDone = Math.max(stats.simulados.totalDone || 0, data.simulados_total_done || 0);
                     stats.simulados.totalCorrect = Math.max(stats.simulados.totalCorrect || 0, data.simulados_correct || 0);
                     stats.simulados.totalWrong = Math.max(stats.simulados.totalWrong || 0, data.simulados_wrong || 0);
+                    stats.simulados.totalTimeSeconds = Math.max(stats.simulados.totalTimeSeconds || 0, data.simulados_total_time_seconds || 0);
+
+                    const currentWeek = getWeekId();
+                    if (data.weekly_week_id === currentWeek) {
+                        if (!stats.weekly || stats.weekly.weekId !== currentWeek) {
+                            stats.weekly = {
+                                weekId: currentWeek,
+                                simuladosTotalDone: 0,
+                                simuladosCorrect: 0,
+                                simuladosWrong: 0,
+                                simuladosTotalTimeSeconds: 0,
+                                flashcardsCorrect: 0,
+                                flashcardsWrong: 0
+                            };
+                        }
+                        stats.weekly.simuladosTotalDone = Math.max(stats.weekly.simuladosTotalDone || 0, data.weekly_simulados_total_done || 0);
+                        stats.weekly.simuladosCorrect = Math.max(stats.weekly.simuladosCorrect || 0, data.weekly_simulados_correct || 0);
+                        stats.weekly.simuladosWrong = Math.max(stats.weekly.simuladosWrong || 0, data.weekly_simulados_wrong || 0);
+                        stats.weekly.simuladosTotalTimeSeconds = Math.max(stats.weekly.simuladosTotalTimeSeconds || 0, data.weekly_simulados_total_time_seconds || 0);
+                        stats.weekly.flashcardsCorrect = Math.max(stats.weekly.flashcardsCorrect || 0, data.weekly_flashcards_correct || 0);
+                        stats.weekly.flashcardsWrong = Math.max(stats.weekly.flashcardsWrong || 0, data.weekly_flashcards_wrong || 0);
+                    }
 
                     if (data.modules_progress) {
                         stats.modules = {

@@ -36,7 +36,7 @@
       "name": "Ventrículo Esquerdo",
       "top": 60.00,
       "left": 51.87,
-      "info": "Responsável pelo bombeamento para a circulação sistémica.",
+      "info": "Responsável pelo bombeamento para a circulação sistêmica.",
       "clinicalTitle": "Ventrículo Esquerdo",
       "clinicalText": "Câmara de alta pressão do coração. Sobrecargas crônicas como hipertensão arterial ou estenose aórtica induzem hipertrofia ventricular esquerda (HVE). Sua disfunção sistólica ou diastólica resulta em insuficiência cardíaca congestiva."
     },
@@ -63,7 +63,7 @@
       "name": "Veia Interventricular Posterior",
       "top": 52.43,
       "left": 69.74,
-      "info": "Acompanha a artéria homónima no sulco.",
+      "info": "Acompanha a artéria homônima no sulco.",
       "clinicalTitle": "Veia Interventricular Posterior",
       "clinicalText": "Acompanha a artéria interventricular posterior no sulco homônimo. É utilizada na clínica médica e em cirurgias eletrofisiológicas de arritmias cardíacas como uma via anatômica de mapeamento e ablação de feixes aberrantes posterossentais."
     }
