@@ -97,8 +97,12 @@ const Auth = (function() {
             const link = document.createElement('link');
             link.id = 'auth-dashboard-css';
             link.rel = 'stylesheet';
-            const isSubfolder = window.location.pathname.includes('/paginas/');
-            link.href = isSubfolder ? '../../assets/css/auth-dashboard.css' : 'assets/css/auth-dashboard.css';
+            const path = window.location.pathname;
+            const isNested = path.includes('/paginas/sist_');
+            const isSubfolder = path.includes('/paginas/');
+            link.href = isNested
+                ? '../../assets/css/auth-dashboard.css?v=2.2'
+                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=2.2' : 'assets/css/auth-dashboard.css?v=2.2');
             document.head.appendChild(link);
         }
     }

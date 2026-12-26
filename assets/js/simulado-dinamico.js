@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         // Iniciar tour automaticamente no primeiro acesso ao Simulado
-        const simuladoTourKey = 'simulado-tour-completed-' + view;
+        const simuladoTourKey = 'simulado-tour-auto-v2-' + view;
         if (!localStorage.getItem(simuladoTourKey)) {
             setTimeout(() => {
                 if (!localStorage.getItem(simuladoTourKey)) {
@@ -592,6 +592,6 @@ document.addEventListener('DOMContentLoaded', function() {
         timerBox.classList.remove('warning');
         loadQuestion();
 
-        localStorage.setItem('simulado-tour-completed-' + view, 'true');
+        localStorage.setItem('simulado-tour-auto-v2-' + view, 'true');
     }
 });

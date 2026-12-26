@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         updateAllLines();
         loadLastSimuladoResult();
+        scheduleAutoTour();
     }
 
     function updateLabelPosition(id) {
@@ -290,9 +291,9 @@ document.addEventListener('DOMContentLoaded', function() {
         currentMode = 'flashcard';
         document.getElementById('tabs-wrapper').classList.add('hidden');
         document.getElementById('flashcard-controls').classList.remove('hidden');
-        if (!localStorage.getItem('tour-flashcards-completed-v1')) {
+        if (!localStorage.getItem('tour-flashcards-auto-v2')) {
             setTimeout(() => {
-                if (currentMode === 'flashcard' && !localStorage.getItem('tour-flashcards-completed-v1')) {
+                if (currentMode === 'flashcard' && !localStorage.getItem('tour-flashcards-auto-v2')) {
                     startTour(flashcardTourSteps);
                 }
             }, 500);
@@ -1127,8 +1128,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const completedKey = currentMode === 'flashcard'
-            ? 'tour-flashcards-completed-v1'
-            : 'tour-completed-v1';
+            ? 'tour-flashcards-auto-v2'
+            : 'tour-auto-v2';
         localStorage.setItem(completedKey, 'true');
     }
 
@@ -1152,22 +1153,17 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Iniciar tour automaticamente no primeiro acesso à tela de Estudo
-    const mainImgForTour = document.getElementById('mainImage');
-    const scheduleAutoTour = () => {
-        if (!localStorage.getItem('tour-completed-v1')) {
+    let autoTourScheduled = false;
+    function scheduleAutoTour() {
+        if (autoTourScheduled) return;
+        autoTourScheduled = true;
+        if (!localStorage.getItem('tour-auto-v2')) {
             setTimeout(() => {
-                if (currentMode !== 'flashcard' && !localStorage.getItem('tour-completed-v1')) {
+                if (currentMode !== 'flashcard' && !localStorage.getItem('tour-auto-v2')) {
                     startTour(tourSteps);
                 }
-            }, 600);
+            }, 500);
         }
-    };
-    if (mainImgForTour && mainImgForTour.complete) {
-        scheduleAutoTour();
-    } else if (mainImgForTour) {
-        mainImgForTour.addEventListener('load', scheduleAutoTour, { once: true });
-    } else {
-        scheduleAutoTour();
     }
 
     // --- DADOS E MÉTODOS DE CORRELAÇÃO CLÍNICA DINÂMICA ---
@@ -1293,6 +1289,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    if (mainImage.complete) initialize(); else mainImage.onload = initialize;
+    if (mainImage.complete && mainImage.naturalWidth > 0) initialize(); else mainImage.onload = initialize;
     window.addEventListener('resize', updateAllLines);
 });

@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Chaves de localStorage específicas para esta vista
-    const STORAGE_KEY_TOUR = 'tour-completed-' + view;
+    const STORAGE_KEY_TOUR = 'tour-auto-v2-' + view;
     const STORAGE_KEY_SCORE = 'simulado-last-score-' + view;
 
     // Elementos do DOM

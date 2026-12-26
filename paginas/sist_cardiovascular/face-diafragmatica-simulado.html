@@ -6,9 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulado Premium - Monitoria UFC</title>
     <link rel="icon" type="image/png" href="../../assets/icones/silhueta.png">
-    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/theme.css">
-    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.2">
+    <link rel="stylesheet" href="../../assets/css/main.css?v=2.2">
     <style>
         /* --- DESIGN SYSTEM & TOKENS --- */
         :root {
@@ -1184,7 +1187,7 @@
                 shuffled = [...CONFIG.structures].sort(() => Math.random() - 0.5);
                 loadQuestion();
 
-                localStorage.setItem('simulado-tour-completed-v1', 'true');
+                localStorage.setItem('simulado-tour-auto-v2', 'true');
             }
 
             // Desativar cola e contexto no input do simulado
@@ -1216,9 +1219,9 @@
             });
 
             // Iniciar tour automaticamente no primeiro acesso ao Simulado
-            if (!localStorage.getItem('simulado-tour-completed-v1')) {
+            if (!localStorage.getItem('simulado-tour-auto-v2')) {
                 setTimeout(() => {
-                    if (!localStorage.getItem('simulado-tour-completed-v1')) {
+                    if (!localStorage.getItem('simulado-tour-auto-v2')) {
                         startTour();
                     }
                 }, 600);
