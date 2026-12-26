@@ -1,0 +1,407 @@
+/* ==========================================================================
+   5.1. ESTILOS GLOBAIS PARA O LAYOUT DO SIMULADO
+   ========================================================================== */
+main.simulado-layout {
+    display: flex;
+    flex: 1; /* Ocupa o espaço restante */
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    /* Ajuste para que a sidebar se fixe corretamente */
+    align-items: flex-start; /* Alinha o conteúdo ao topo */
+    min-height: calc(100vh - 70px); /* Altura mínima para que a sidebar possa ser sticky */
+}
+
+/* --- SEÇÃO DA IMAGEM (ESQUERDA) --- */
+.image-section-left {
+    flex: 1; /* Ocupa o espaço disponível */
+    display: flex;
+    flex-direction: column; /* Para centralizar conteúdo verticalmente se necessário */
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, var(--bg-body) 0%, var(--bg-card) 100%);
+    padding: 20px;
+    border-radius: var(--radius);
+    margin: 20px;
+    position: relative; /* Para o posicionamento absoluto dos marcadores */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08); /* Sombra suave para a seção */
+}
+
+#interactiveArea {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    overflow: hidden; /* Mantém a imagem dentro dos limites, mas os marcadores podem ser visíveis */
+    max-width: 100%; /* Garante que não exceda o contêiner pai */
+    max-height: calc(100vh - 120px); /* Altura máxima baseada na viewport */
+}
+
+#imageContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+#mainImage {
+    max-width: 100%;
+    max-height: 100%; /* Ajustado para 100% do container */
+    object-fit: contain; /* Evita distorção da imagem */
+    display: block;
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    user-select: none; /* Previne seleção da imagem */
+    -webkit-user-drag: none; /* Previne arrastar a imagem */
+}
+
+/* --- SIDEBAR (DIREITA) --- */
+.sidebar-right {
+    width: 420px; /* Largura fixa */
+    min-width: 420px; /* Garante que a largura mínima seja mantida */
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto; /* Conteúdo rolável */
+    border-left: 1px solid var(--border);
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+    border-radius: var(--radius) 0 0 var(--radius); /* Cantos arredondados na esquerda */
+    height: calc(100vh - 70px); /* Ajusta a altura para caber na tela, considerando o header */
+    position: sticky;
+    top: 0; /* Fixa a sidebar no topo */
+    margin-top: 20px; /* Alinha com a seção da imagem */
+    margin-right: 20px; /* Espaço à direita */
+    z-index: 900; /* Garante que fique por cima de outros elementos */
+    transition: var(--transition);
+}
+
+body.dark-mode .sidebar-right {
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.7); /* Sombra mais escura para dark mode */
+}
+
+/* --- CRONÔMETRO --- */
+#timer-box {
+    background-color: black;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(var(--accent-rgb-val), 0.7); /* Efeito neon */
+    transition: var(--transition);
+}
+
+body.dark-mode #timer-box {
+    box-shadow: 0 0 15px rgba(var(--accent-rgb-val), 0.8); /* Efeito neon mais forte em dark mode */
+}
+
+#timer-display {
+    font-size: 3rem;
+    color: white;
+    font-weight: bold;
+    font-family: 'JetBrains Mono', monospace;
+    text-shadow: 0 0 10px var(--accent);
+    margin: 0;
+}
+
+/* --- INPUT --- */
+#simulado-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Espaçamento entre os elementos do controle */
+}
+
+.question-text, .instruction-text {
+    text-align: center;
+    margin: 0 0 10px;
+    color: var(--text-main);
+}
+.question-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.instruction-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+#simulado-input {
+    width: 100%;
+    padding: 15px;
+    font-size: 1rem;
+    font-weight: 700;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+    box-sizing: border-box;
+    transition: var(--transition);
+}
+
+#simulado-input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 8px rgba(var(--accent-rgb-val), 0.5);
+}
+
+/* --- BOTÕES --- */
+.btn-action {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: var(--radius);
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px; /* Espaçamento superior para botões */
+}
+
+.btn-confirm {
+    background-color: var(--accent);
+    color: white;
+    box-shadow: 0 5px 15px rgba(var(--accent-rgb-val), 0.4);
+}
+.btn-confirm:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+.btn-skip {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+}
+.btn-skip:hover {
+    background-color: var(--border);
+}
+
+/* --- LÓGICA DO DOT (PONTO) --- */
+@keyframes pulse-glow {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; box-shadow: 0 0 0px var(--accent); }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; box-shadow: 0 0 15px var(--accent); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; box-shadow: 0 0 0px var(--accent); }
+}
+
+.marker {
+    position: absolute;
+    display: none; /* Escondido por padrão, JS controla a visibilidade */
+    pointer-events: none;
+    z-index: 100;
+}
+.marker.simulado-active {
+    display: block !important;
+}
+.marker.review-active {
+    display: block !important;
+}
+
+.marker .marker-dot {
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: var(--transition); /* Transições suaves para tamanho/cor */
+    box-shadow: 0 0 8px rgba(0,0,0,0.5); /* Sombra padrão para visibilidade */
+}
+
+/* Durante o teste: Branco, estático, 14px */
+.marker.simulado-active .marker-dot {
+    width: 14px;
+    height: 14px;
+    background-color: white;
+    border: 2px solid white;
+    animation: none; /* Estático, sem animação */
+}
+
+/* Na revisão: 20px, pulsante e colorido */
+.marker.review-active .marker-dot {
+    width: 20px;
+    height: 20px;
+    animation: pulse-glow 1.5s infinite alternate; /* Animação pulsante */
+    border: 3px solid transparent; /* Borda transparente, a cor vem do background */
+}
+
+.marker.review-correct .marker-dot {
+    background-color: var(--cor-facil); /* Verde */
+    box-shadow: 0 0 15px var(--cor-facil-shadow);
+}
+
+.marker.review-incorrect .marker-dot {
+    background-color: var(--cor-dificil); /* Vermelho */
+    box-shadow: 0 0 15px var(--cor-dificil-shadow);
+}
+
+/* --- CÓDIGO LIMPO: Remover caixa de texto ou linha sobre a imagem durante o simulado --- */
+.marker-label {
+    display: none !important; /* Esconde os labels dos marcadores no contexto do simulado */
+}
+
+/* --- FEEDBACK FINAL --- */
+.feedback-final {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    /* Ocupa a sidebar inteira, não precisa de width/height específico */
+}
+
+.feedback-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 20px;
+}
+
+#chart-container {
+    width: 250px;
+    height: 250px;
+    margin: 20px auto;
+    position: relative; /* Para centralizar o gráfico */
+}
+
+#performance-message {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+
+.review-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-top: 30px;
+    margin-bottom: 15px;
+    text-align: left;
+    width: 100%;
+    padding-left: 10px;
+}
+
+#review-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+#review-list li {
+    background-color: var(--bg-body);
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border-radius: var(--radius);
+    text-align: left;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 5px solid transparent; /* Borda lateral colorida */
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+#review-list li:hover {
+    transform: translateX(5px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+#review-list li.correct {
+    border-left-color: var(--cor-facil);
+}
+
+#review-list li.incorrect {
+    border-left-color: var(--cor-dificil);
+}
+
+.feedback-actions {
+    margin-top: 30px;
+    width: 100%;
+}
+
+/* --- OVERRIDES/AJUSTES DE ESTILOS GLOBAIS --- */
+/* Certifica que o main.css não sobrescreva o layout flex */
+.main-interactive { /* Classe antiga, caso ainda esteja no HTML */
+    padding: 0; /* Remove padding que pode quebrar o layout */
+    gap: 0; /* Remove gap que pode quebrar o layout */
+    max-width: none; /* Permite que o layout ocupe toda a largura */
+}
+
+header {
+    margin-bottom: 0; /* Remove margem que pode afetar o sticky da sidebar */
+}
+
+/* --- ADAPTAÇÃO RESPONSIVA DO SIMULADO (CELULAR E TABLET) --- */
+@media (max-width: 1024px) {
+    main.simulado-layout {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: auto;
+    }
+
+    .image-section-left {
+        margin: 10px;
+        padding: 15px;
+        min-height: 300px;
+        max-height: 50vh;
+    }
+
+    .sidebar-right {
+        width: 100%;
+        min-width: 100%;
+        margin: 0;
+        border-radius: 16px 16px 0 0;
+        height: auto;
+        max-height: 60vh;
+        position: relative;
+        top: 0;
+        padding: 20px;
+    }
+
+    #timer-box {
+        padding: 10px 15px;
+        margin-bottom: 16px;
+    }
+
+    #timer-display {
+        font-size: 2.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .image-section-left {
+        margin: 6px;
+        padding: 10px;
+        min-height: 240px;
+        max-height: 42vh;
+    }
+
+    .sidebar-right {
+        padding: 14px;
+        max-height: none;
+    }
+
+    .instruction-text {
+        font-size: 1rem;
+        margin-bottom: 12px;
+    }
+
+    #simulado-input {
+        padding: 12px;
+        font-size: 0.95rem;
+    }
+
+    .btn-action {
+        padding: 12px;
+        font-size: 0.92rem;
+    }
+}
+

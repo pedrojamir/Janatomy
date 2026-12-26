@@ -1,0 +1,235 @@
+/* --- GLOBAL LAYOUT & IMAGE VIEWER --- */
+main {
+    display: flex;
+    flex: 1;
+    padding: 24px;
+    gap: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* --- VISUALIZADOR (OVERFLOW VISIBLE PARA LINHAS) --- */
+.image-section {
+    flex: 1;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-premium);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid var(--border);
+    overflow: visible; /* Ensure lines are visible */
+}
+
+.image-viewer {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px; /* Área de arraste */
+    background: radial-gradient(circle, var(--bg-body) 0%, var(--bg-card) 100%);
+    overflow: visible; /* Ensure lines are visible */
+}
+
+#interactiveArea {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    overflow: visible !important; /* Ensure lines are visible */
+}
+
+#mainImage {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 1100px; /* Decreased size a bit */
+    display: block;
+    border-radius: 4px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* --- MARCADORES --- */
+.marker { 
+    position: absolute; 
+    display: none; 
+    z-index: 100; 
+    pointer-events: none;
+}
+.marker.active { display: block !important; }
+
+.marker-dot {
+    width: 10px; height: 10px;
+    background-color: #fff;
+    border: 2.5px solid var(--cor-dificil);
+    border-radius: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    box-shadow: 0 0 12px rgba(0,0,0,0.6);
+    pointer-events: auto;
+    transition: border-color 0.3s;
+}
+
+.marker-label {
+    background: var(--bg-label-estudo) !important;
+    backdrop-filter: blur(12px);
+    color: #FFFFFF;
+    padding: 12px 22px; 
+    border: 2px solid var(--cor-dificil); 
+    border-radius: 4px; /* Retangular */
+    position: absolute;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    min-width: 140px; 
+    box-shadow: var(--shadow-premium);
+    cursor: grab;
+    user-select: none;
+    pointer-events: auto;
+    --tx: 60px;
+    --ty: -50px;
+    transform: translate3d(var(--tx), var(--ty), 0);
+    will-change: transform;
+    z-index: 110;
+}
+
+.marker-label.dragging {
+    cursor: grabbing !important;
+    opacity: 0.9;
+    z-index: 1000 !important;
+    transition: none !important;
+}
+
+/* Cores de Dificuldade */
+.marker.razoavel .marker-dot, .marker.razoavel .marker-label { border-color: var(--cor-razoavel) !important; }
+.marker.facil .marker-dot, .marker.facil .marker-label { border-color: var(--cor-facil) !important; }
+
+/* Estados Flashcard */
+.marker.flashcard-active .marker-dot, .marker.flashcard-active .marker-label { border-color: #FFFFFF !important; }
+.marker.flash-correct .marker-dot, .marker.flash-correct .marker-label { border-color: var(--cor-facil) !important; }
+.marker.flash-incorrect .marker-dot, .marker.flash-incorrect .marker-label { border-color: var(--cor-dificil) !important; }
+
+#lines-svg {
+    position: absolute;
+    top: -50%; /* Offset to center the larger canvas */
+    left: -50%; /* Offset to center the larger canvas */
+    width: 200%; /* Make the canvas twice as large */
+    height: 200%; /* Make the canvas twice as large */
+    pointer-events: none;
+    z-index: 40;
+    overflow: visible !important; /* Ensure lines are visible */
+}
+
+/* --- PAINEL LATERAL --- */
+.controls-section {
+    width: 380px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-premium);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    overflow-y: auto;
+}
+
+.tabs-pills {
+    display: flex;
+    background: var(--bg-body);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+}
+
+.tab-pill {
+    flex: 1; border: none; background: none;
+    padding: 10px; border-radius: 10px;
+    cursor: pointer; font-family: inherit;
+    font-weight: 700; font-size: 0.8rem;
+    color: var(--text-muted); transition: 0.2s;
+    text-transform: uppercase;
+}
+.tab-pill.active { background: var(--bg-card); color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+.checklist { list-style: none; padding: 0; margin: 0; }
+.checklist li { margin-bottom: 10px; }
+.checklist a {
+    display: block; padding: 14px 18px;
+    background: var(--bg-body); border-radius: 8px;
+    text-decoration: none; color: var(--text-main);
+    font-weight: 600; font-size: 0.9rem;
+    border: 1px solid transparent; transition: 0.2s;
+}
+.checklist a.active { background: var(--cor-dificil); color: white; }
+
+.btn-action {
+    width: 100%; padding: 16px; border: none;
+    border-radius: 8px; font-weight: 700;
+    cursor: pointer; transition: 0.2s;
+    margin-top: 12px; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+}
+.btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 15px var(--accent-soft); }
+
+/* --- FLASHCARD INPUT (PRETO 70% + BORDA VERMELHA/VERDE) --- */
+.flashcard-input {
+    position: absolute; z-index: 1000;
+    background: var(--bg-input-flash) !important; 
+    color: #fff;
+    border: 2px solid var(--cor-dificil) !important; 
+    border-radius: 4px;
+    text-align: center; font-family: inherit; font-weight: 700;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    font-size: 14px;
+    padding: 0 10px;
+    outline: none;
+}
+.flashcard-input.neutral { border-color: #FFFFFF !important; }
+.flashcard-input.correct { border-color: var(--cor-facil) !important; }
+
+/* --- TEXTO DE CORREÇÃO (SÓ LARANJA - SEM FUNDO) --- */
+.revealed-answer {
+    position: absolute; 
+    color: var(--cor-correcao) !important; 
+    background: none !important; 
+    border: none !important; 
+    box-shadow: none !important; 
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    z-index: 1100;
+    transform: translateX(-50%);
+    pointer-events: none;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 2px 5px rgba(0,0,0,1); /* Garante leitura sobre a imagem */
+}
+
+#score-display { text-align: center; margin: 20px 0; font-weight: 800; font-size: 1.3rem; color: var(--accent); }
+.hidden { display: none !important; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Header adjustments for this specific page */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--accent-gradient);
+    padding: 0.8rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    color: white;
+}
+
+.header-left { display: flex; align-items: center; gap: 15px; }
+.back-btn { color: white; text-decoration: none; font-size: 1.5rem; transition: 0.2s; }
+header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.5px; }

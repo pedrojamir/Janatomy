@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Marcadores</title>
+    <link rel="icon" type="image/png" href="assets/icones/silhueta.png">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/interactive.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body>
+    <header>
+        <h1>Teste de Visibilidade</h1>
+    </header>
+    
+    <main class="main-interactive">
+        <div class="container-principal">
+            <div class="image-wrapper">
+                <div class="interactive-area" id="interactiveArea">
+                    <div class="image-container" id="imageContainer">
+                        <!-- Use a placeholder image or a real one from the project -->
+                        <img id="mainImage" src="assets/imagens/cardiovascular/coracao-vista-posterior.jpg" alt="Imagem de Teste" style="max-width: 800px;">
+                    </div>
+
+                    <!-- Marcador Único para Teste -->
+                    <div id="test-marker" class="marker" data-top="50" data-left="50">
+                        <div class="marker-dot"></div>
+                        <div class="marker-label">Label de Teste</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controles-container">
+                <h3>Estrutura de Teste</h3>
+                <ul class="checklist">
+                    <li><a href="#" data-target="test-marker">Clique Aqui</a></li>
+                </ul>
+            </div>
+        </div>
+    </main>
+    
+    <script src="assets/js/interactive-study.js" defer></script>
+    <script src="assets/js/theme-toggle.js" defer></script>
+</body>
+</html>

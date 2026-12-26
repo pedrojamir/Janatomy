@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark-mode');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomia Interativa - Sistema Cardiovascular</title>
+    <link rel="icon" type="image/png" href="../../assets/icones/silhueta.png">
+    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/theme.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/submenu.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../../index.html" class="back-btn" title="Voltar ao Início">&larr;</a>
+            <h1>Sistema Cardiovascular</h1>
+        </div>
+    </header>
+
+    <main>
+        <h2 class="section-title">O Coração</h2>
+        <section class="grid">
+            <!-- Face Esternocostal -->
+            <div class="card disabled">
+                <h3>Face Esternocostal</h3>
+                <p>Morfologia da face anterior, sulcos e origem dos grandes vasos.</p>
+                <div class="cta">Em Breve</div>
+            </div>
+            
+            <!-- Face Diafragmática (ATIVO) -->
+            <a href="face-diafragmatica.html" class="card">
+                <h3>Face Diafragmática</h3>
+                <p>Explore a base e a face inferior do coração em detalhe clínico.</p>
+                <div class="cta">Explorar Vista</div>
+            </a>
+            
+            <!-- Artérias Coronárias -->
+            <div class="card disabled">
+                <h3>Artérias Coronárias</h3>
+                <p>Análise da rede de irrigação arterial e drenagem venosa cardíaca.</p>
+                <div class="cta">Em Breve</div>
+            </div>
+
+            <!-- Morfologia Interna -->
+            <div class="card disabled">
+                <h3>Morfologia Interna</h3>
+                <p>Configuração dos átrios, ventrículos e aparelho valvular.</p>
+                <div class="cta">Em Breve</div>
+            </div>
+        </section>
+
+        <h2 class="section-title">Vasos Sanguíneos</h2>
+        <section class="grid">
+             <!-- Vasos da Base -->
+             <div class="card disabled">
+                <h3>Vasos da Base</h3>
+                <p>Trajeto da aorta, tronco pulmonar e veias cavas.</p>
+                <div class="cta">Em Breve</div>
+            </div>
+            <!-- Membros Superiores -->
+            <div class="card disabled">
+                <h3>Membros Superiores</h3>
+                <p>Principais eixos arteriais e venosos do braço e antebraço.</p>
+                <div class="cta">Em Breve</div>
+            </div>
+            <!-- Cabeça e Pescoço -->
+            <div class="card disabled">
+                <h3>Cabeça e Pescoço</h3>
+                <p>Irrigação cerebral e drenagem jugular.</p>
+                <div class="cta">Em Breve</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Anatomia Interativa | Projeto de Monitoria UFC | Desenvolvido por Pedro Jamir</p>
+    </footer>
+
+    <script src="../../assets/js/theme-toggle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-config.js"></script>
+    <script src="../../assets/js/tracker.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

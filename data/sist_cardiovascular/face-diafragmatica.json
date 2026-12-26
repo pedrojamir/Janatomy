@@ -1,0 +1,71 @@
+{
+  "systemTitle": "Sistema Cardiovascular",
+  "viewTitle": "Face Diafragmática",
+  "imagePath": "../../assets/imagens/cardiovascular/coracao-vista-posterior.jpg",
+  "backUrl": "sist_cardiovascular/menu-cardiovascular.html",
+  "structures": [
+    {
+      "id": "arteria-marginal-esquerda",
+      "name": "Artéria Marginal Esquerda",
+      "top": 46.34,
+      "left": 27.09,
+      "info": "Ramo da artéria circunflexa para o ventrículo esquerdo.",
+      "clinicalTitle": "Artéria Marginal Esquerda",
+      "clinicalText": "Irriga a margem lateral do ventrículo esquerdo. Sua obstrução pode levar à isquemia ou infarto lateral do miocárdio."
+    },
+    {
+      "id": "ramos-ventriculares-posteriores",
+      "name": "Ramos Ventriculares Posteriores",
+      "top": 46.38,
+      "left": 39.48,
+      "info": "Irrigam a porção posterior de ambos os ventrículos.",
+      "clinicalTitle": "Ramos Ventriculares Posteriores",
+      "clinicalText": "Irrigam a face inferior/diafragmática dos ventrículos. Obstruções nestes ramos estão tipicamente associadas ao Infarto Agudo do Miocárdio (IAM) Inferior, caracterizado eletrocardiograficamente por elevação do segmento ST nas derivações II, III e aVF."
+    },
+    {
+      "id": "seio-coronario",
+      "name": "Seio Coronário",
+      "top": 38.81,
+      "left": 61.38,
+      "info": "Grande canal venoso coletor do miocárdio.",
+      "clinicalTitle": "Seio Coronário",
+      "clinicalText": "Canal venoso coletor do miocárdio. É clinicamente importante como via de acesso anatômico para procedimentos de eletrofisiologia, ablação por cateter e inserção de eletrodos em marcapassos biventriculares (terapia de ressincronização cardíaca)."
+    },
+    {
+      "id": "ventriculo-esquerdo",
+      "name": "Ventrículo Esquerdo",
+      "top": 60.00,
+      "left": 51.87,
+      "info": "Responsável pelo bombeamento para a circulação sistémica.",
+      "clinicalTitle": "Ventrículo Esquerdo",
+      "clinicalText": "Câmara de alta pressão do coração. Sobrecargas crônicas como hipertensão arterial ou estenose aórtica induzem hipertrofia ventricular esquerda (HVE). Sua disfunção sistólica ou diastólica resulta em insuficiência cardíaca congestiva."
+    },
+    {
+      "id": "auricula-esquerda",
+      "name": "Aurícula Esquerda",
+      "top": 37.73,
+      "left": 28.24,
+      "info": "Pequena expansão muscular do átrio esquerdo.",
+      "clinicalTitle": "Aurícula Esquerda",
+      "clinicalText": "Divertículo muscular do átrio esquerdo. Em quadros de fibrilação atrial, a estase sanguínea nesta região favorece a formação de trombos, que podem se desprender como êmbolos sistêmicos e causar Acidente Vascular Cerebral (AVC) isquêmico."
+    },
+    {
+      "id": "apice-do-coracao",
+      "name": "Ápice do Coração",
+      "top": 84.85,
+      "left": 44.38,
+      "info": "A ponta inferior e lateral do órgão.",
+      "clinicalTitle": "Ápice do Coração",
+      "clinicalText": "Ponta inferior e lateral do órgão, situada no 5º espaço intercostal esquerdo (linha hemiclavicular). Local de pulsação máxima (Íctus Cordis), essencial na propedêutica cardiovascular para avaliação física de desvios cardíacos."
+    },
+    {
+      "id": "veia-interventricular-posterior",
+      "name": "Veia Interventricular Posterior",
+      "top": 52.43,
+      "left": 69.74,
+      "info": "Acompanha a artéria homónima no sulco.",
+      "clinicalTitle": "Veia Interventricular Posterior",
+      "clinicalText": "Acompanha a artéria interventricular posterior no sulco homônimo. É utilizada na clínica médica e em cirurgias eletrofisiológicas de arritmias cardíacas como uma via anatômica de mapeamento e ablação de feixes aberrantes posterossentais."
+    }
+  ]
+}

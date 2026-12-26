@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark-mode');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomia Interativa: Face Diafragmática</title>
+    <link rel="icon" type="image/png" href="../../assets/icones/silhueta.png">
+    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&display=swap&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/theme.css">
+    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.0">
+    <style>
+        .marker-label, .revealed-answer, .flashcard-input {
+            line-height: 1.4 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="menu-cardiovascular.html" class="back-btn" title="Voltar ao Menu">&larr;</a>
+            <button class="btn-theme icon-only-btn" id="tourStartBtn" data-tooltip="Como funciona?" title="Como Funciona? (Guia Interativo)"></button>
+            <button class="btn-theme icon-only-btn" id="themeSwitcher" onclick="toggleTheme()" data-tooltip="Modos" title="Alternar Modo"></button>
+        </div>
+    </header>
+
+    <main>
+        <section class="image-section" id="boundary-container">
+            <div class="image-viewer" id="main-viewer">
+                <svg id="lines-svg"></svg>
+                <div id="interactiveArea">
+                    <img id="mainImage" src="../../assets/imagens/cardiovascular/coracao-vista-posterior.jpg" alt="Anatomia do Coração">
+
+                    <!-- Marcadores -->
+                    <div id="arteria-marginal-esquerda" class="marker" data-top="46.34" data-left="27.09"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Artéria Marginal Esquerda</div></div>
+                    <div id="ramos-ventriculares-posteriores" class="marker" data-top="46.38" data-left="39.48"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Ramos Ventriculares Posteriores</div></div>
+                    <div id="seio-coronario" class="marker" data-top="38.81" data-left="61.38"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Seio Coronário</div></div>
+                    <div id="ventriculo-esquerdo" class="marker" data-top="60.00" data-left="51.87"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Ventrículo Esquerdo</div></div>
+                    <div id="auricula-esquerda" class="marker" data-top="37.73" data-left="28.24"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Aurícula Esquerda</div></div>
+                    <div id="apice-do-coracao" class="marker" data-top="84.85" data-left="44.38"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Ápice do Coração</div></div>
+                    <div id="veia-interventricular-posterior" class="marker" data-top="52.43" data-left="69.74"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Veia Interventricular Posterior</div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="controls-section">
+            <div id="tabs-wrapper">
+                <div class="tabs-pills">
+                    <button class="tab-pill active" onclick="switchTab(event, 'tab-estudo')">Estudo</button>
+                    <button class="tab-pill" onclick="switchTab(event, 'tab-legenda')">Legenda</button>
+                    <button class="tab-pill" onclick="switchTab(event, 'tab-correlacao-clinica')">Correlação Clínica</button>
+                </div>
+
+                <div id="tab-estudo" class="tab-content active">
+                    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--bg-body); border-radius: 12px; border: 1px solid var(--border);">
+                        <span style="font-weight: 700; font-size: 0.75rem; color: var(--text-muted);">TAMANHO:</span>
+                        <div style="display: flex; gap: 8px;">
+                            <button onclick="adjustFontSize(-1)" style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 700;">-A</button>
+                            <button onclick="adjustFontSize(1)" style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 700;">+A</button>
+                        </div>
+                    </div>
+
+                    <ul class="checklist">
+                        <li><a href="#" data-target="arteria-marginal-esquerda" data-info="Ramo da artéria circunflexa para o ventrículo esquerdo.">Artéria Marginal Esquerda</a></li>
+                        <li><a href="#" data-target="ramos-ventriculares-posteriores" data-info="Irrigam a porção posterior de ambos os ventrículos.">Ramos Ventriculares Posteriores</a></li>
+                        <li><a href="#" data-target="seio-coronario" data-info="Grande canal venoso coletor do miocárdio.">Seio Coronário</a></li>
+                        <li><a href="#" data-target="ventriculo-esquerdo" data-info="Responsável pelo bombeamento para a circulação sistémica.">Ventrículo Esquerdo</a></li>
+                        <li><a href="#" data-target="auricula-esquerda" data-info="Pequena expansão muscular do átrio esquerdo.">Aurícula Esquerda</a></li>
+                        <li><a href="#" data-target="apice-do-coracao" data-info="A ponta inferior e lateral do órgão.">Ápice do Coração</a></li>
+                        <li><a href="#" data-target="veia-interventricular-posterior" data-info="Acompanha a artéria homónima no sulco.">Veia Interventricular Posterior</a></li>
+                    </ul>
+
+                    <div id="info-panel" class="hidden" style="margin-top: 20px; padding: 15px; border-radius: 8px; background: var(--bg-body); border-left: 4px solid var(--accent);">
+                        <h4 id="info-title" style="margin: 0; color: var(--accent); font-size: 0.9rem;">Estrutura</h4>
+                        <p id="info-text" style="margin-top: 5px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;"></p>
+                    </div>
+
+                    <button id="flashcardBtn" class="btn-action btn-primary" style="margin-top: 20px;">Iniciar Flashcards</button>
+                    <button id="btn-ir-simulado" class="btn-action btn-primary" style="margin-top: 10px; margin-bottom: 20px;" onclick="location.href='face-diafragmatica-simulado.html'">
+                        <span>Ir para Simulado</span>
+                    </button>
+
+                    <!-- Card de Último Resultado do Simulado -->
+                    <div id="last-simulado-card" class="hidden" style="margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--bg-body); border: 1.5px solid var(--border); border-left: 5px solid var(--accent); box-shadow: var(--shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-weight: 800; font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px;">Último Simulado</span>
+                            <span id="last-simulado-date" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">00/00/0000</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">
+                                    Aproveitamento: <span id="last-simulado-pct" style="color: var(--accent);">0%</span>
+                                </div>
+                                <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">
+                                    <span id="last-simulado-corrects" style="color: var(--cor-facil);">0</span> acertos / 
+                                    <span id="last-simulado-wrongs" style="color: var(--cor-dificil);">0</span> erros
+                                </div>
+                            </div>
+                            <!-- Mini circular indicator/badge -->
+                            <div id="last-simulado-badge" style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); border: 2.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 800;">
+                                0%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-legenda" class="tab-content">
+                    <p style="font-size: 0.85rem;">Domínio por clique:</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                        <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 40px; height: 20px; border: 2px solid var(--cor-dificil); border-radius: 4px; background: black;"></div> <span>1 Clique: Crítico</span></div>
+                        <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 40px; height: 20px; border: 2px solid var(--cor-razoavel); border-radius: 4px; background: black;"></div> <span>2 Cliques: Razoável</span></div>
+                        <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 40px; height: 20px; border: 2px solid var(--cor-facil); border-radius: 4px; background: black;"></div> <span>3 Cliques: Domínio</span></div>
+                    </div>
+                </div>
+                
+                <!-- Tab Correlação Clínica (Dinâmica e Redimensionada) -->
+                <div id="tab-correlacao-clinica" class="tab-content" style="max-height: 520px; overflow-y: auto; padding-right: 5px;">
+                    <div id="correlacao-dinamica-container" style="display: flex; flex-direction: column; gap: 18px;">
+                        
+                        <!-- Card Principal da Correlação (Tamanho e Textos Ampliados) -->
+                        <div id="correlacao-card" class="correlacao-card" style="padding: 22px; background: var(--bg-body); border-radius: 12px; border: 1.5px solid var(--border); border-left: 6px solid var(--accent); box-shadow: var(--shadow-premium);">
+                            <strong id="correlacao-card-title" style="font-size: 1.05rem; color: var(--text-main); display: block; margin-bottom: 10px;">Nenhuma Estrutura Selecionada</strong>
+                            <p id="correlacao-card-text" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">
+                                Selecione uma estrutura na aba de <strong>Estudo</strong> ou clique nas caixas para exibir sua respectiva correlação clínica detalhada aqui.
+                            </p>
+                        </div>
+                        
+                        <!-- Local para Colocar/Digitar Informações Personalizadas (Anotações do Usuário) -->
+                        <div id="anotacoes-container" class="anotacoes-container hidden" style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;">
+                            <label for="anotacoes-texto" style="font-size: 0.85rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 6px;">
+                                Minhas Anotações de Estudo / Informações:
+                            </label>
+                            <textarea id="anotacoes-texto" rows="5" placeholder="Digite aqui suas próprias observações, anotações ou resumos sobre esta estrutura... (Suas notas são salvas automaticamente)" style="width: 100%; padding: 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 0.85rem; line-height: 1.5; resize: vertical; outline: none; transition: all 0.25s;" oninput="saveCurrentNote()"></textarea>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLES FLASHCARD -->
+            <div id="flashcard-controls" class="hidden">
+                <h3 style="margin:0 0 15px; font-size: 1rem;">Modo Flashcards</h3>
+                <button id="checkBtn" class="btn-action btn-primary">Validar Respostas</button>
+                <button id="showAnswersBtn" class="btn-action hidden" style="background: var(--cor-razoavel); color: #000;">Revelar Gabarito</button>
+                <div id="score-display" class="hidden"></div>
+                <button id="resetBtn" class="btn-action" style="margin-top: 20px; background: var(--bg-body); border: 1px solid var(--border);">Sair do Modo</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Warning Modal -->
+    <div id="warning-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Atenção!</h2>
+            <p>Por favor, selecione pelo menos uma estrutura no painel de estudo para iniciar o modo Flashcard.</p>
+            <button class="btn-action btn-primary" onclick="document.getElementById('warning-modal').style.display='none'">Entendi</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-config.js"></script>
+    <script src="../../assets/js/theme-toggle.js"></script>
+    <script src="../../assets/js/tracker.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.0" defer></script>
+</body>
+</html>
