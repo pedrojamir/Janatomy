@@ -519,6 +519,13 @@ document.addEventListener('DOMContentLoaded', function() {
         currentMode = 'flashcard';
         document.getElementById('tabs-wrapper').classList.add('hidden');
         document.getElementById('flashcard-controls').classList.remove('hidden');
+        if (!localStorage.getItem(STORAGE_KEY_TOUR + '-flashcards')) {
+            setTimeout(() => {
+                if (currentMode === 'flashcard' && !localStorage.getItem(STORAGE_KEY_TOUR + '-flashcards')) {
+                    startTour(getDynamicFlashcardTourSteps());
+                }
+            }, 500);
+        }
         const inputsToProcess = [];
 
         actives.forEach(m => {
@@ -1239,7 +1246,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        localStorage.setItem(STORAGE_KEY_TOUR, 'true');
+        const completedKey = currentMode === 'flashcard'
+            ? STORAGE_KEY_TOUR + '-flashcards'
+            : STORAGE_KEY_TOUR;
+        localStorage.setItem(completedKey, 'true');
     }
 
     const tourStartBtn = document.getElementById('tourStartBtn');
@@ -1251,5 +1261,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 startTour(getDynamicTourSteps());
             }
         });
+    }
+
+    // Fechar tour com tecla Esc
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && tourPopover && tourPopover.classList.contains('active')) {
+            endTour();
+        }
+    });
+
+    // Iniciar tour automaticamente no primeiro acesso à tela de Estudo
+    const scheduleAutoTour = () => {
+        if (!localStorage.getItem(STORAGE_KEY_TOUR)) {
+            setTimeout(() => {
+                if (currentMode !== 'flashcard' && !localStorage.getItem(STORAGE_KEY_TOUR)) {
+                    startTour(getDynamicTourSteps());
+                }
+            }, 600);
+        }
+    };
+    if (mainImage && mainImage.complete) {
+        scheduleAutoTour();
+    } else if (mainImage) {
+        mainImage.addEventListener('load', scheduleAutoTour, { once: true });
+    } else {
+        scheduleAutoTour();
     }
 });

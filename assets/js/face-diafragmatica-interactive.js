@@ -290,6 +290,13 @@ document.addEventListener('DOMContentLoaded', function() {
         currentMode = 'flashcard';
         document.getElementById('tabs-wrapper').classList.add('hidden');
         document.getElementById('flashcard-controls').classList.remove('hidden');
+        if (!localStorage.getItem('tour-flashcards-completed-v1')) {
+            setTimeout(() => {
+                if (currentMode === 'flashcard' && !localStorage.getItem('tour-flashcards-completed-v1')) {
+                    startTour(flashcardTourSteps);
+                }
+            }, 500);
+        }
         const inputsToProcess = [];
 
         actives.forEach(m => {
@@ -1119,7 +1126,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        localStorage.setItem('tour-completed-v1', 'true');
+        const completedKey = currentMode === 'flashcard'
+            ? 'tour-flashcards-completed-v1'
+            : 'tour-completed-v1';
+        localStorage.setItem(completedKey, 'true');
     }
 
     // Vincula botão iniciar do header de forma dinâmica dependendo do modo ativo (Estudo ou Flashcards)
@@ -1132,6 +1142,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 startTour(tourSteps);
             }
         });
+    }
+
+    // Fechar tour com tecla Esc
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && tourPopover && tourPopover.classList.contains('active')) {
+            endTour();
+        }
+    });
+
+    // Iniciar tour automaticamente no primeiro acesso à tela de Estudo
+    const mainImgForTour = document.getElementById('mainImage');
+    const scheduleAutoTour = () => {
+        if (!localStorage.getItem('tour-completed-v1')) {
+            setTimeout(() => {
+                if (currentMode !== 'flashcard' && !localStorage.getItem('tour-completed-v1')) {
+                    startTour(tourSteps);
+                }
+            }, 600);
+        }
+    };
+    if (mainImgForTour && mainImgForTour.complete) {
+        scheduleAutoTour();
+    } else if (mainImgForTour) {
+        mainImgForTour.addEventListener('load', scheduleAutoTour, { once: true });
+    } else {
+        scheduleAutoTour();
     }
 
     // --- DADOS E MÉTODOS DE CORRELAÇÃO CLÍNICA DINÂMICA ---

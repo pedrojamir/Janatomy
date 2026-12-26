@@ -119,6 +119,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 startTour(getDynamicSimuladoTourSteps());
             });
         }
+
+        // Fechar tour com tecla Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && tourPopover && tourPopover.classList.contains('active')) {
+                endTour();
+            }
+        });
+
+        // Iniciar tour automaticamente no primeiro acesso ao Simulado
+        const simuladoTourKey = 'simulado-tour-completed-' + view;
+        if (!localStorage.getItem(simuladoTourKey)) {
+            setTimeout(() => {
+                if (!localStorage.getItem(simuladoTourKey)) {
+                    startTour(getDynamicSimuladoTourSteps());
+                }
+            }, 600);
+        }
     }
 
     function loadQuestion() {
@@ -574,5 +591,7 @@ document.addEventListener('DOMContentLoaded', function() {
         input.value = "";
         timerBox.classList.remove('warning');
         loadQuestion();
+
+        localStorage.setItem('simulado-tour-completed-' + view, 'true');
     }
 });

@@ -1208,6 +1208,22 @@
                 tourStartBtn.addEventListener('click', startTour);
             }
 
+            // Fechar tour com tecla Esc
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && tourPopover && tourPopover.classList.contains('active')) {
+                    endTour();
+                }
+            });
+
+            // Iniciar tour automaticamente no primeiro acesso ao Simulado
+            if (!localStorage.getItem('simulado-tour-completed-v1')) {
+                setTimeout(() => {
+                    if (!localStorage.getItem('simulado-tour-completed-v1')) {
+                        startTour();
+                    }
+                }, 600);
+            }
+
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

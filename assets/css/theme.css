@@ -6,7 +6,9 @@
     --text-muted: #64748B;
     --accent: #20B2AA; 
     --accent-rgb-val: 32, 178, 170; /* RGB para LightSeaGreen */
+    --accent-soft: rgba(32, 178, 170, 0.14);
     --accent-gradient: linear-gradient(135deg, #20B2AA, #17a2b8);
+    --bg-secondary: rgba(15, 23, 42, 0.04);
     --border: #E2E8F0;
     --radius: 16px; 
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -29,10 +31,12 @@
 html.dark-mode, body.dark-mode {
     --bg-body: #0F172A;
     --bg-card: #1E293B;
+    --bg-secondary: rgba(255, 255, 255, 0.05);
     --text-main: #F1F5F9;
     --text-muted: #94A3B8;
     --accent: #FF5252;
     --accent-rgb-val: 255, 82, 82; /* RGB para Vibrant Red */
+    --accent-soft: rgba(255, 82, 82, 0.16);
     --accent-gradient: linear-gradient(135deg, #FF5252, #D32F2F);
     --border: #334155;
     /* The premium shadow also changes in dark mode */
