@@ -10,10 +10,22 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentMode = 'study';
 
     function initialize() {
+        const isMobileInit = window.innerWidth <= 768;
         document.querySelectorAll('.marker').forEach(m => {
             m.style.top = m.dataset.top + '%';
             m.style.left = m.dataset.left + '%';
-            if (!labelTransforms[m.id]) labelTransforms[m.id] = { x: 50, y: -45 };
+            if (!labelTransforms[m.id]) {
+                if (isMobileInit) {
+                    const leftPct = parseFloat(m.dataset.left || '50');
+                    const topPct = parseFloat(m.dataset.top || '50');
+                    labelTransforms[m.id] = {
+                        x: leftPct > 55 ? -130 : 18,
+                        y: topPct < 35 ? 20 : -38
+                    };
+                } else {
+                    labelTransforms[m.id] = { x: 50, y: -45 };
+                }
+            }
             updateLabelPosition(m.id);
             const label = m.querySelector('.marker-label');
             if (label) {
@@ -351,19 +363,104 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+    // --- NORMALIZAÇÃO E CORREÇÃO INTELIGENTE DE ANATOMIA ---
+    function normalizeAnatomyText(str) {
+        let s = String(str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[.,;:/\-_]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        // Abreviações anatômicas comuns
+        s = s
+            .replace(/^ve$/, 'ventriculo esquerdo')
+            .replace(/^vd$/, 'ventriculo direito')
+            .replace(/^ae$/, 'atrio esquerdo')
+            .replace(/^ad$/, 'atrio direito')
+            .replace(/\ba\b/g, 'arteria')
+            .replace(/\bart\b/g, 'arteria')
+            .replace(/\bv\b/g, 'veia')
+            .replace(/\brr\b/g, 'ramos')
+            .replace(/\br\b/g, 'ramo')
+            .replace(/\bivp\b/g, 'interventricular posterior')
+            .replace(/\bpost\b/g, 'posterior')
+            .replace(/\besq\b/g, 'esquerda')
+            .replace(/\bdir\b/g, 'direita');
+        return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function levenshteinDist(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        const m = a.length, n = b.length;
+        let prev = Array.from({ length: n + 1 }, (_, j) => j);
+        for (let i = 1; i <= m; i++) {
+            const curr = [i];
+            for (let j = 1; j <= n; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+            }
+            prev = curr;
+        }
+        return prev[n];
+    }
+
+    function checkAnatomyMatch(userRaw, targetRaw) {
+        const u = normalizeAnatomyText(userRaw);
+        const t = normalizeAnatomyText(targetRaw);
+        if (!u) return { ok: false, exact: false };
+        if (u === t) return { ok: true, exact: true };
+        // Tolerância a 1 erro de digitação em nomes com >= 6 caracteres
+        if (t.length >= 6 && levenshteinDist(u, t) <= 1) {
+            return { ok: true, exact: false };
+        }
+        return { ok: false, exact: false };
+    }
+
+    let activeFlashcardInput = null;
+    const hintStageByMarker = {};
+
+    function updateFlashcardCounter() {
+        const inputs = Array.from(document.querySelectorAll('.flashcard-input'));
+        const filled = inputs.filter(i => i.value.trim().length > 0).length;
+        const pill = document.getElementById('flashcard-progress-pill');
+        if (pill) pill.textContent = `${filled} / ${inputs.length} preenchidas`;
+    }
+
+    function buildInitialsMask(name) {
+        return name.split(/\s+/).map(word => {
+            if (word.length <= 2) return word;
+            return word[0] + '·'.repeat(Math.min(5, word.length - 1));
+        }).join(' ');
+    }
+
     document.getElementById('flashcardBtn').addEventListener('click', () => {
         const actives = document.querySelectorAll('.marker.active');
         if (actives.length === 0) { document.getElementById('warning-modal').style.display = 'flex'; return; }
         currentMode = 'flashcard';
         document.getElementById('tabs-wrapper').classList.add('hidden');
         document.getElementById('flashcard-controls').classList.remove('hidden');
-        if (!localStorage.getItem('tour-flashcards-auto-v2')) {
+        const hintBox = document.getElementById('flashcard-hint-box');
+        if (hintBox) { hintBox.classList.add('hidden'); hintBox.innerHTML = ''; }
+        const retryBtn = document.getElementById('retryWrongBtn');
+        if (retryBtn) retryBtn.classList.add('hidden');
+        const showBtn = document.getElementById('showAnswersBtn');
+        if (showBtn) showBtn.classList.add('hidden');
+        const scoreEl = document.getElementById('score-display');
+        if (scoreEl) scoreEl.classList.add('hidden');
+
+        const willAutoStartTour = !localStorage.getItem('tour-flashcards-auto-v2');
+        if (willAutoStartTour) {
             setTimeout(() => {
                 if (currentMode === 'flashcard' && !localStorage.getItem('tour-flashcards-auto-v2')) {
                     startTour(flashcardTourSteps);
                 }
-            }, 500);
+            }, 450);
         }
+
+        const isMobile = window.innerWidth <= 768;
         const inputsToProcess = [];
 
         actives.forEach(m => {
@@ -375,9 +472,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const input = document.createElement('textarea');
             input.className = 'flashcard-input';
             input.rows = 2;
-            input.placeholder = '...';
+            input.placeholder = 'Digite aqui...';
 
-            // Desativar sugestão do teclado, corretor ortográfico e autocapitalização
             input.setAttribute('spellcheck', 'false');
             input.setAttribute('autocorrect', 'off');
             input.setAttribute('autocapitalize', 'none');
@@ -385,38 +481,60 @@ document.addEventListener('DOMContentLoaded', function() {
             input.setAttribute('data-gramm', 'false');
             input.setAttribute('data-enable-grammarly', 'false');
             
-            const difficultyColorVar = m.dataset.difficultyColor; // ex: 'var(--cor-dificil)'
-            let resolvedColor = 'var(--cor-dificil)'; // Padrão
+            const difficultyColorVar = m.dataset.difficultyColor;
+            let resolvedColor = 'var(--cor-dificil)';
             if (difficultyColorVar) {
-                const cssVarName = difficultyColorVar.substring(4, difficultyColorVar.length - 1); // Extrai --cor-dificil
+                const cssVarName = difficultyColorVar.substring(4, difficultyColorVar.length - 1);
                 resolvedColor = resolveCssVar(cssVarName);
             }
             input.style.borderColor = resolvedColor;
             input.dataset.markerId = m.id;
             input.dataset.correctAnswer = label.textContent.trim();
-            const posX = (rLabel.left - rArea.left);
-            const posY = (rLabel.top - rArea.top);
+            hintStageByMarker[m.id] = 0;
+
+            const boxW = Math.max(rLabel.width, isMobile ? 132 : 120);
+            const boxH = Math.max(rLabel.height, isMobile ? 48 : 42);
+            let posX = (rLabel.left - rArea.left);
+            let posY = (rLabel.top - rArea.top);
+            // Garante que a caixa não saia para fora da imagem no celular
+            posX = Math.max(4, Math.min(rArea.width - boxW - 4, posX));
+            posY = Math.max(4, Math.min(rArea.height - boxH - 4, posY));
+
             input.style.left = posX + 'px';
             input.style.top = posY + 'px';
-            input.style.width = rLabel.width + 'px'; 
-            input.style.height = Math.max(rLabel.height, 42) + 'px';
-            input.style.fontSize = currentFontSize + 'px';
+            input.style.width = boxW + 'px'; 
+            input.style.height = boxH + 'px';
+            input.style.fontSize = (isMobile ? 16 : currentFontSize) + 'px';
 
-            // Evitar que o Enter adicione quebras manuais desnecessárias
+            input.addEventListener('focus', () => {
+                activeFlashcardInput = input;
+            });
+
+            input.addEventListener('input', () => {
+                updateFlashcardCounter();
+            });
+
+            // Enter avança para a próxima caixa vazia (ou valida se todas estiverem preenchidas)
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    input.blur();
+                    const allInputs = Array.from(document.querySelectorAll('.flashcard-input:not([disabled])'));
+                    const idx = allInputs.indexOf(input);
+                    const nextEmpty = allInputs.slice(idx + 1).find(el => !el.value.trim()) || allInputs[idx + 1];
+                    if (nextEmpty) {
+                        scrollToElement(nextEmpty);
+                        nextEmpty.focus();
+                    } else {
+                        input.blur();
+                        document.getElementById('checkBtn')?.click();
+                    }
                 }
             });
 
-            // Bloquear colar, cortar, arrastar texto e menu de contexto no teclado de celular/computador
             input.addEventListener('paste', (e) => {
                 e.preventDefault();
-                if (typeof showToast === 'function') {
-                    showToast("Cole de texto desativado no Modo Flashcard.", "warning");
-                } else if (typeof Auth !== 'undefined' && Auth.showToast) {
-                    Auth.showToast("Cole de texto desativado no Modo Flashcard.", "warning");
+                if (typeof Auth !== 'undefined' && Auth.showToast) {
+                    Auth.showToast("Colar texto está desativado no Modo Flashcard.", "warning");
                 }
             });
             input.addEventListener('copy', (e) => e.preventDefault());
@@ -425,61 +543,130 @@ document.addEventListener('DOMContentLoaded', function() {
             input.addEventListener('contextmenu', (e) => e.preventDefault());
 
             interactiveArea.appendChild(input);
-            inputsToProcess.push(input); // Collect inputs
-
-            // Ensure dot and line are updated for the initial state in flashcard mode
+            inputsToProcess.push(input);
             updateLine(m.id);
         });
 
-        // Focus the first input or the last selected structure's input
-        if (inputsToProcess.length > 0) {
+        updateFlashcardCounter();
+
+        // Só foca automaticamente se o tour NÃO for abrir agora (evita teclado/zoom colidindo com o tour no iPhone)
+        if (inputsToProcess.length > 0 && !willAutoStartTour) {
             let targetInput = inputsToProcess[0];
             if (lastSelectedStructureId) {
                 const preferredInput = inputsToProcess.find(inp => inp.dataset.markerId === lastSelectedStructureId);
-                if (preferredInput) {
-                    targetInput = preferredInput;
-                }
+                if (preferredInput) targetInput = preferredInput;
             }
+            activeFlashcardInput = targetInput;
             scrollToElement(targetInput);
-            targetInput.focus();
+            if (!isMobile) targetInput.focus();
         }
 
         setTimeout(updateAllLines, 50);
     });
 
+    // Botão Dica progressiva (1º clique iniciais, 2º clique descrição anatômica)
+    const hintBtn = document.getElementById('hintBtn');
+    if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+            const inputs = Array.from(document.querySelectorAll('.flashcard-input:not([disabled])'));
+            if (inputs.length === 0) return;
+            const target = (activeFlashcardInput && !activeFlashcardInput.disabled && document.body.contains(activeFlashcardInput))
+                ? activeFlashcardInput
+                : (inputs.find(i => !i.value.trim()) || inputs[0]);
+            const id = target.dataset.markerId;
+            const name = target.dataset.correctAnswer || '';
+            const link = document.querySelector(`.checklist a[data-target="${id}"]`);
+            const info = link ? link.dataset.info : '';
+
+            hintStageByMarker[id] = (hintStageByMarker[id] || 0) + 1;
+            const stage = hintStageByMarker[id];
+            const hintBox = document.getElementById('flashcard-hint-box');
+            if (hintBox) {
+                if (stage === 1) {
+                    hintBox.innerHTML = `<strong>Dica (Iniciais):</strong> ${buildInitialsMask(name)}`;
+                } else {
+                    hintBox.innerHTML = `<strong>Dica:</strong> ${buildInitialsMask(name)}${info ? `<br><span style="color: var(--text-muted);">${info}</span>` : ''}`;
+                }
+                hintBox.classList.remove('hidden');
+            }
+            scrollToElement(target);
+            target.classList.add('tour-highlight');
+            setTimeout(() => target.classList.remove('tour-highlight'), 900);
+        });
+    }
+
     document.getElementById('checkBtn').addEventListener('click', () => {
         let correct = 0;
-        const total = document.querySelectorAll('.flashcard-input').length;
+        const inputs = document.querySelectorAll('.flashcard-input');
+        const total = inputs.length;
         const structureDetails = {};
-        document.querySelectorAll('.flashcard-input').forEach(inp => {
-            const marker = document.getElementById(inp.dataset.markerId);
-            marker.classList.remove('flash-neutral');
-            inp.classList.remove('neutral');
-            const structName = inp.dataset.correctAnswer.trim();
-            const isCorrect = inp.value.trim().toLowerCase() === structName.toLowerCase();
-            structureDetails[structName] = isCorrect ? 100 : 0;
+        document.getElementById('showAnswersBtn')?.classList.add('hidden');
+        document.getElementById('retryWrongBtn')?.classList.add('hidden');
 
-            if (isCorrect) {
-                inp.classList.add('correct'); marker.classList.add('flash-correct'); correct++;
+        inputs.forEach(inp => {
+            const marker = document.getElementById(inp.dataset.markerId);
+            marker.classList.remove('flash-neutral', 'flash-correct', 'flash-incorrect');
+            inp.classList.remove('neutral', 'correct', 'incorrect', 'almost');
+            const structName = inp.dataset.correctAnswer.trim();
+            const res = checkAnatomyMatch(inp.value, structName);
+            structureDetails[structName] = res.ok ? 100 : 0;
+
+            if (res.ok) {
+                inp.classList.add('correct');
+                marker.classList.add('flash-correct');
+                inp.disabled = true;
+                correct++;
             } else {
-                inp.classList.add('incorrect'); marker.classList.add('flash-incorrect');
-                document.getElementById('showAnswersBtn').classList.remove('hidden');
+                inp.classList.add('incorrect');
+                marker.classList.add('flash-incorrect');
+                document.getElementById('showAnswersBtn')?.classList.remove('hidden');
+                document.getElementById('retryWrongBtn')?.classList.remove('hidden');
             }
             updateLine(marker.id);
         });
+
         const wrong = total - correct;
         if (typeof Tracker !== 'undefined') {
             Tracker.recordFlashcardSession(correct, wrong, 'sist_cardiovascular/face-diafragmatica', 'Face Diafragmática (Coração)', structureDetails);
         }
+        const xpEarned = correct * 15;
         const score = document.getElementById('score-display');
-        score.textContent = `Acertos: ${correct} / ${total}`;
+        score.textContent = `Acertos: ${correct} / ${total} • +${xpEarned} XP`;
         score.classList.remove('hidden');
     });
+
+    // Refazer apenas as erradas
+    const retryWrongBtn = document.getElementById('retryWrongBtn');
+    if (retryWrongBtn) {
+        retryWrongBtn.addEventListener('click', () => {
+            document.querySelectorAll('.revealed-answer').forEach(el => el.remove());
+            const wrongInputs = Array.from(document.querySelectorAll('.flashcard-input.incorrect'));
+            wrongInputs.forEach(inp => {
+                inp.value = '';
+                inp.disabled = false;
+                inp.classList.remove('incorrect');
+                const marker = document.getElementById(inp.dataset.markerId);
+                if (marker) {
+                    marker.classList.remove('flash-incorrect');
+                    updateLine(marker.id);
+                }
+            });
+            document.getElementById('showAnswersBtn')?.classList.add('hidden');
+            retryWrongBtn.classList.add('hidden');
+            const hintBox = document.getElementById('flashcard-hint-box');
+            if (hintBox) hintBox.classList.add('hidden');
+            updateFlashcardCounter();
+            if (wrongInputs.length > 0) {
+                activeFlashcardInput = wrongInputs[0];
+                scrollToElement(wrongInputs[0]);
+                if (window.innerWidth > 768) wrongInputs[0].focus();
+            }
+        });
+    }
 
     document.getElementById('showAnswersBtn').addEventListener('click', () => {
         const rArea = interactiveArea.getBoundingClientRect();
         document.querySelectorAll('.flashcard-input.incorrect').forEach(inp => {
-            // Verifica a existência do gabarito especificamente associado ao ID deste marcador
             const existing = interactiveArea.querySelector(`.revealed-answer[data-marker-id="${inp.dataset.markerId}"]`);
             if (existing) return;
 
@@ -496,6 +683,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('resetBtn').addEventListener('click', () => {
         currentMode = 'study';
+        activeFlashcardInput = null;
         document.getElementById('tabs-wrapper').classList.remove('hidden');
         document.getElementById('flashcard-controls').classList.add('hidden');
         document.querySelectorAll('.flashcard-input, .revealed-answer').forEach(el => el.remove());
@@ -1014,18 +1202,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Renderiza o popover premium com cabeçalho de progresso, barra e botão de fechar ×
         const progressPercent = ((currentStepIdx + 1) / currentStepsArray.length) * 100;
+        const formattedStepText = String(step.text || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
         tourPopover.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <span style="font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px;">Etapa ${currentStepIdx + 1} de ${currentStepsArray.length}</span>
                 <button id="tour-close-x" style="background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1; transition: 0.2s; font-weight: 700;">&times;</button>
             </div>
             <!-- Progress Bar -->
-            <div style="width: 100%; height: 4px; background: rgba(0, 0, 0, 0.08); border-radius: 2px; margin-bottom: 16px; overflow: hidden;">
+            <div style="width: 100%; height: 4px; background: rgba(0, 0, 0, 0.08); border-radius: 2px; margin-bottom: 14px; overflow: hidden;">
                 <div style="width: ${progressPercent}%; height: 100%; background: var(--accent); transition: width 0.3s ease; border-radius: 2px;"></div>
             </div>
             <h4>${step.title}</h4>
-            <p style="margin: 0 0 16px; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted);">${step.text}</p>
-            <div class="tour-buttons" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px;">
+            <p style="margin: 0 0 14px; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted);">${formattedStepText}</p>
+            <div class="tour-buttons" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px;">
                 <button class="tour-btn tour-btn-skip" id="tour-skip-btn" style="background: transparent; color: #EF4444; font-size: 0.78rem; font-weight: 700;">Pular Guia</button>
                 <div style="display: flex; gap: 8px;">
                     ${currentStepIdx > 0 ? '<button class="tour-btn tour-btn-prev" id="tour-prev-btn">Voltar</button>' : ''}
@@ -1057,33 +1246,50 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        // Posiciona o popover
+        const isMobileTour = window.innerWidth <= 768;
+
+        // No celular, o tour usa o Bottom Sheet fixo via CSS (não tampa a peça nem sai cortado)
+        if (isMobileTour) {
+            if (targetEl) {
+                targetEl.classList.add('tour-highlight');
+            }
+            if (positionTargetEl) {
+                positionTargetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            tourPopover.style.left = '';
+            tourPopover.style.top = '';
+            tourPopover.style.position = '';
+            tourPopover.style.transform = '';
+
+            if (step.action) {
+                activeTourTimeout = setTimeout(() => step.action(), 160);
+            }
+            return;
+        }
+
+        // Posiciona o popover no desktop
         if (positionTargetEl) {
             if (targetEl) {
                 targetEl.classList.add('tour-highlight');
             }
-            // Usa 'auto' para rolagem instantânea para evitar distorções de coordenadas durante transições suaves
             positionTargetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
 
-            // Delay reduzido para posicionamento rápido e 100% preciso
             activeTourTimeout = setTimeout(() => {
                 const rTarget = positionTargetEl.getBoundingClientRect();
                 
                 tourPopover.style.position = 'absolute';
                 tourPopover.style.transform = 'none';
                 
-                // Força reflow síncrono para garantir que as dimensões do popover estejam atualizadas e corretas
                 const forceReflow = tourPopover.offsetHeight;
-                
                 const rPopover = tourPopover.getBoundingClientRect();
 
                 let top = window.scrollY + rTarget.top + (rTarget.height / 2) - (rPopover.height / 2);
                 
                 if (step.alignTop) {
-                    top = window.scrollY + rTarget.top + 10; // Posição elevada!
+                    top = window.scrollY + rTarget.top + 10;
                 }
                 
-                let left = window.scrollX + rTarget.left + rTarget.width + 24; // Padrão: direita
+                let left = window.scrollX + rTarget.left + rTarget.width + 24;
 
                 if (step.placement === "left") {
                     left = window.scrollX + rTarget.left - rPopover.width - 24;
@@ -1095,7 +1301,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     top = window.scrollY + rTarget.top - rPopover.height - 24;
                 }
 
-                // Ajustes de borda
                 if (left < 15) left = 15;
                 if (left + rPopover.width > window.innerWidth - 15) {
                     left = window.innerWidth - rPopover.width - 15;
@@ -1105,21 +1310,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 tourPopover.style.left = left + 'px';
                 tourPopover.style.top = top + 'px';
                 
-                // Dispara a ação animada virtual correspondente ao passo atual
                 if (step.action) {
                     step.action();
                 }
             }, 100);
         } else {
-            // Centralizado na viewport (Primeiro Passo)
             tourPopover.style.position = 'fixed';
             tourPopover.style.left = '50%';
             tourPopover.style.top = '50%';
             tourPopover.style.transform = 'translate(-50%, -50%)';
-            tourPopover.style.left = '';
-            tourPopover.style.top = '';
-            tourPopover.style.left = '50%';
-            tourPopover.style.top = '50%';
             
             if (step.action) {
                 step.action();
@@ -1146,6 +1345,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (currentStepsArray === flashcardTourSteps) {
             document.querySelectorAll('.flashcard-input').forEach(inp => {
                 inp.value = '';
+                inp.disabled = false;
                 inp.classList.remove('correct', 'incorrect', 'neutral');
                 const marker = document.getElementById(inp.dataset.markerId);
                 if (marker) {
@@ -1160,6 +1360,8 @@ document.addEventListener('DOMContentLoaded', function() {
             
             const showAnswersBtn = document.getElementById('showAnswersBtn');
             if (showAnswersBtn) showAnswersBtn.classList.add('hidden');
+            const retryWrongBtnEl = document.getElementById('retryWrongBtn');
+            if (retryWrongBtnEl) retryWrongBtnEl.classList.add('hidden');
 
             // Remove caixas e marcadores temporários criados exclusivamente para a simulação do tour
             document.querySelectorAll('.flashcard-input[data-temporary-simulation="true"]').forEach(el => el.remove());
@@ -1169,26 +1371,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 m.querySelector('.marker-label').style.visibility = 'visible';
                 updateLine(m.id);
             });
+            updateFlashcardCounter();
             
-            // Retorna o foco de forma limpa e visível para a caixa previamente selecionada pelo aluno
-            if (lastSelectedStructureId) {
-                const selector = `.flashcard-input[data-marker-id="${lastSelectedStructureId}"]`;
-                const el = document.querySelector(selector);
-                if (el) {
-                    scrollToElement(el);
-                    el.focus();
-                    
-                    // Destaca visualmente a caixa com um efeito temporário de spotlight
-                    el.classList.add('tour-highlight');
-                    setTimeout(() => {
-                        el.classList.remove('tour-highlight');
-                    }, 1200);
-                }
-            } else {
-                const firstInput = document.querySelector('.flashcard-input');
-                if (firstInput) {
-                    scrollToElement(firstInput);
-                    firstInput.focus();
+            if (window.innerWidth > 768) {
+                if (lastSelectedStructureId) {
+                    const selector = `.flashcard-input[data-marker-id="${lastSelectedStructureId}"]`;
+                    const el = document.querySelector(selector);
+                    if (el) {
+                        scrollToElement(el);
+                        el.focus();
+                        el.classList.add('tour-highlight');
+                        setTimeout(() => {
+                            el.classList.remove('tour-highlight');
+                        }, 1200);
+                    }
+                } else {
+                    const firstInput = document.querySelector('.flashcard-input');
+                    if (firstInput) {
+                        scrollToElement(firstInput);
+                        firstInput.focus();
+                    }
                 }
             }
         }

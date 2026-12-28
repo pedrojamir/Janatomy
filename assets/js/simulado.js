@@ -139,8 +139,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 performanceMessage = "VOCÊ ESTÁ QUASE LÁ, CONTINUE.";
             } else if (scorePercentage >= 70 && scorePercentage < 90) {
                 performanceMessage = "MUITO BOM, QUASE EXCELENTE.";
-            } else if (scorePercentage >= 90 && scorePercentage <= 100) { // Assuming 100% is also part of this, or a separate message if needed
-                performanceMessage = "EXCELENTE, FUTURO MONITOR DE ANATOMIA";
+            } else if (scorePercentage >= 90 && scorePercentage <= 100) {
+                performanceMessage = "EXCELENTE! VOCÊ DOMINOU ESTA VISTA ANATÔMICA.";
             }
             performanceEmoji.textContent = ''; // Limpar o emoji
             performancePhrase.textContent = performanceMessage; // Usar a mensagem personalizada

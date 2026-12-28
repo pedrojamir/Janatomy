@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.2">
-    <link rel="stylesheet" href="../../assets/css/main.css?v=2.2">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.6">
+    <link rel="stylesheet" href="../../assets/css/main.css?v=2.6">
     <style>
         /* --- DESIGN SYSTEM & TOKENS --- */
         :root {
@@ -256,62 +256,230 @@
                 width: 100%;
                 border-left: none;
                 border-top: 1px solid var(--border);
-                padding: 24px;
+                padding: 18px;
                 overflow-y: visible;
             }
             header {
-                flex-direction: column;
-                gap: 10px;
-                padding: 1rem;
-                text-align: center;
-                position: relative;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                gap: 6px !important;
+                padding: 0.45rem 0.75rem !important;
+                position: sticky;
+                top: 0;
             }
             .back-btn {
-                position: absolute;
-                top: 12px;
-                left: 16px;
-                font-size: 1.3rem;
-            }
-            .btn-theme {
-                width: 100%;
-                max-width: 200px;
+                position: static !important;
+                font-size: 1.35rem;
             }
         }
 
-        @media (max-width: 480px) {
+        /* --- SELETOR DE MODO, BARRA DE TEMPO, BOLINHAS E MÚLTIPLA ESCOLHA --- */
+        .mode-setup-ui {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mode-setup-title {
+            margin: 0 0 2px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .mode-setup-sub {
+            margin: 0 0 8px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .mode-choice-btn {
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--bg-body);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .mode-choice-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            transform: translateY(-2px);
+        }
+        .mode-choice-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mode-choice-name {
+            font-weight: 800;
+            font-size: 0.94rem;
+        }
+        .mode-choice-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+        .mode-choice-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .progress-dots-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .q-dot {
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--border);
+            transition: background 0.25s ease;
+        }
+        .q-dot.current { background: var(--accent); }
+        .q-dot.correct { background: var(--cor-acerto); }
+        .q-dot.wrong { background: var(--cor-erro); }
+
+        .timer-bar-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--accent);
+            transition: width 0.9s linear, background 0.25s ease;
+        }
+        .timer-container.warning .timer-bar-fill {
+            background: var(--cor-erro);
+        }
+
+        .mc-options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 16px;
+        }
+        .mc-option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 13px 15px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .mc-option-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .actions-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .review-item-content {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .review-item-sub {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .review-stats-strip {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
             .image-viewport {
-                height: 45vh;
-                min-height: 280px;
+                position: sticky;
+                top: 54px;
+                z-index: 20;
+                height: 36vh;
+                min-height: 210px;
+                padding: 10px;
             }
             .sidebar {
-                padding: 16px;
+                padding: 14px;
             }
             .timer-container {
-                margin-bottom: 20px;
-                padding: 12px;
+                margin-bottom: 14px;
+                padding: 10px 12px;
             }
             .timer-text {
-                font-size: 1.6rem;
+                font-size: 1.45rem;
             }
             .instruction {
-                font-size: 1.1rem;
-                margin-bottom: 16px;
+                font-size: 1rem;
+                margin-bottom: 12px;
             }
             #answer-input {
-                padding: 14px;
-                font-size: 0.95rem;
-                margin-bottom: 16px;
+                padding: 13px 14px;
+                font-size: 16px !important;
+                margin-bottom: 12px;
             }
             .btn {
-                padding: 14px;
-                font-size: 0.95rem;
+                padding: 13px;
+                font-size: 0.9rem;
             }
             .score-card {
                 padding: 16px;
             }
             .donut-container {
-                width: 100px;
-                height: 100px;
+                width: 96px;
+                height: 96px;
+            }
+            .tour-popover {
+                position: fixed !important;
+                left: 10px !important;
+                right: 10px !important;
+                bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+                top: auto !important;
+                width: auto !important;
+                max-width: none !important;
+                padding: 14px 16px !important;
+                border-radius: 16px !important;
+                transform: translateY(18px) !important;
+                max-height: 44vh;
+                overflow-y: auto;
+                z-index: 10005 !important;
+            }
+            .tour-popover.active {
+                transform: translateY(0) !important;
             }
             .donut-pct {
                 font-size: 1.2rem;
@@ -528,27 +696,69 @@
         </section>
 
         <section class="sidebar">
+            <!-- UI DE ESCOLHA DE MODO -->
+            <div id="mode-setup-ui" class="mode-setup-ui">
+                <h2 class="mode-setup-title">Escolha o Modo do Simulado</h2>
+                <p class="mode-setup-sub">Face Diafragmática do Coração · 7 estruturas anatômicas. Selecione como deseja treinar:</p>
+
+                <button type="button" class="mode-choice-btn" data-mode="exam">
+                    <div class="mode-choice-top">
+                        <span class="mode-choice-name">Prova Prática</span>
+                        <span class="mode-choice-badge">20s · Discursiva</span>
+                    </div>
+                    <span class="mode-choice-desc">Digite o nome técnico sob pressão de 20 segundos por estrutura — igual à prova prática real.</span>
+                </button>
+
+                <button type="button" class="mode-choice-btn" data-mode="mc">
+                    <div class="mode-choice-top">
+                        <span class="mode-choice-name">Múltipla Escolha</span>
+                        <span class="mode-choice-badge">15s · 4 Opções</span>
+                    </div>
+                    <span class="mode-choice-desc">Escolha entre 4 alternativas por estrutura. Ideal para revisar rápido ou treinar pelo celular.</span>
+                </button>
+
+                <button type="button" class="mode-choice-btn" data-mode="free">
+                    <div class="mode-choice-top">
+                        <span class="mode-choice-name">Treino Livre</span>
+                        <span class="mode-choice-badge">Sem limite</span>
+                    </div>
+                    <span class="mode-choice-desc">Discursiva sem cronômetro regressivo, para praticar com calma e fixar a nomenclatura.</span>
+                </button>
+
+                <a href="face-diafragmatica.html" class="btn btn-secondary" style="text-decoration:none; margin-top: 6px;">Voltar ao Estudo</a>
+            </div>
+
             <!-- UI DE PERGUNTAS -->
-            <div id="quiz-ui" class="sidebar-content">
+            <div id="quiz-ui" class="sidebar-content" style="display: none;">
+                <div id="progress-dots" class="progress-dots-row"></div>
+
                 <div class="timer-container" id="timer-box">
                     <div class="timer-text" id="timer-val">00:20</div>
+                    <div class="timer-bar-track" id="timer-bar-track">
+                        <div class="timer-bar-fill" id="timer-bar-fill"></div>
+                    </div>
                 </div>
 
-                <div class="question-info">ESTRUTURA <span id="current-q">1</span> DE 7</div>
-                <div class="instruction">Identifique o ponto marcado na peça anatómica:</div>
+                <div class="question-info">ESTRUTURA <span id="current-q">1</span> DE <span id="total-q">7</span></div>
+                <div class="instruction">Identifique o ponto marcado na peça anatômica:</div>
 
                 <input type="text" id="answer-input" placeholder="Escreva o nome técnico..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-gramm="false" data-enable-grammarly="false">
 
+                <div id="mc-options-grid" class="mc-options-grid" style="display: none;"></div>
+
                 <div class="actions-group">
-                    <button id="btn-submit" class="btn btn-primary">Próxima</button>
-                    <button id="btn-skip" class="btn btn-secondary">Pular / Desistir</button>
+                    <button type="button" id="btn-submit" class="btn btn-primary">Confirmar e Avançar</button>
+                    <div class="actions-row-2">
+                        <button type="button" id="btn-skip-q" class="btn btn-secondary">Pular questão</button>
+                        <button type="button" id="btn-exit" class="btn btn-secondary">Sair</button>
+                    </div>
                 </div>
             </div>
 
             <!-- UI DE FEEDBACK -->
             <div id="results-ui" class="sidebar-content">
-                <div class="instruction" style="margin-bottom: 16px;">Avaliação Final</div>
-                
+                <div class="instruction" style="margin-bottom: 14px;">Avaliação Final</div>
+
                 <div class="score-card">
                     <div class="donut-container">
                         <svg viewBox="0 0 36 36" class="donut-svg">
@@ -558,18 +768,20 @@
                         <div class="donut-pct" id="final-pct">0%</div>
                     </div>
                     <div style="font-size: 0.85rem; font-weight:700; color: var(--text-muted);">
-                        <span id="txt-correct" style="color:var(--cor-acerto)">0</span> ACERTOS / 
+                        <span id="txt-correct" style="color:var(--cor-acerto)">0</span> ACERTOS /
                         <span id="txt-wrong" style="color:var(--cor-erro)">0</span> ERROS
                     </div>
+                    <div id="review-stats-strip" class="review-stats-strip"></div>
                 </div>
 
                 <div id="msg-feedback"></div>
 
-                <div class="question-info" style="margin-bottom: 12px;">Revisão Interativa</div>
+                <div class="question-info" style="margin-bottom: 10px;">Revisão Interativa (toque para localizar)</div>
                 <ul id="review-list-ui" class="review-list"></ul>
 
-                <div class="actions-group" style="margin-top: 32px;">
-                    <button onclick="location.reload()" class="btn btn-primary">Tentar Novamente</button>
+                <div class="actions-group" style="margin-top: 22px;">
+                    <button type="button" id="btn-retry-wrong-sim" class="btn btn-primary" style="display: none;">Refazer apenas as erradas</button>
+                    <button type="button" id="btn-restart-sim" class="btn btn-secondary">Escolher Novo Modo</button>
                     <a href="face-diafragmatica.html" class="btn btn-secondary" style="text-decoration:none;">Voltar ao Estudo</a>
                 </div>
             </div>
@@ -577,9 +789,9 @@
     </main>
 
     <script>
-        // --- Lógica de Alternância de Tema com Persistência ---
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
+            document.documentElement.classList.toggle('dark-mode');
             const isDark = document.body.classList.contains('dark-mode');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
         }
@@ -597,27 +809,185 @@
         };
 
         document.addEventListener('DOMContentLoaded', function() {
-            // Aplicar preferência salva ao carregar a página
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark') {
                 document.body.classList.add('dark-mode');
+                document.documentElement.classList.add('dark-mode');
             } else {
                 document.body.classList.remove('dark-mode');
+                document.documentElement.classList.remove('dark-mode');
             }
 
+            // --- NORMALIZAÇÃO & CORREÇÃO INTELIGENTE ---
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, c => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[c]));
+            }
+
+            function normalizeAnatomyText(str) {
+                if (!str) return '';
+                let s = String(str)
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[.,;:()\-_/]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                const abbrMap = [
+                    [/\bart\b/g, 'arteria'],
+                    [/\ba\b/g, 'arteria'],
+                    [/\bv\b/g, 'veia'],
+                    [/\bve\b/g, 'ventriculo esquerdo'],
+                    [/\bivp\b/g, 'interventricular posterior'],
+                    [/\besq\b/g, 'esquerda'],
+                    [/\bpost\b/g, 'posterior'],
+                    [/\bvent\b/g, 'ventriculo'],
+                    [/\bcor\b/g, 'coronario'],
+                    [/\bmarg\b/g, 'marginal'],
+                    [/\baur\b/g, 'auricula']
+                ];
+                abbrMap.forEach(([re, rep]) => { s = s.replace(re, rep); });
+                return s.replace(/\s+/g, ' ').trim();
+            }
+
+            function levenshteinDist(a, b) {
+                const m = a.length, n = b.length;
+                if (m === 0) return n;
+                if (n === 0) return m;
+                const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+                for (let i = 0; i <= m; i++) dp[i][0] = i;
+                for (let j = 0; j <= n; j++) dp[0][j] = j;
+                for (let i = 1; i <= m; i++) {
+                    for (let j = 1; j <= n; j++) {
+                        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                    }
+                }
+                return dp[m][n];
+            }
+
+            function isAnatomyMatch(userRaw, officialRaw) {
+                const u = normalizeAnatomyText(userRaw);
+                const o = normalizeAnatomyText(officialRaw);
+                if (!u) return false;
+                if (u === o) return true;
+                if (u.length >= 5 && o.length >= 5 && levenshteinDist(u, o) <= 1) return true;
+                return false;
+            }
+
+            function formatTourText(txt) {
+                return String(txt || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            }
+
+            // --- ESTADO DO SIMULADO ---
+            let activeMode = 'exam'; // 'exam' | 'mc' | 'free'
+            let roundLimitSec = 20;
             let shuffled = [...CONFIG.structures].sort(() => Math.random() - 0.5);
-            document.querySelector('.question-info span:last-child').textContent = shuffled.length;
             let currentIdx = 0;
-            let history = []; 
-            let timer;
+            let history = [];
+            let timer = null;
             let timeLeft = 20;
+            let freeElapsed = 0;
+            let questionStartMs = Date.now();
+            let isRetryRound = false;
 
             const dot = document.getElementById('dot-target');
             const input = document.getElementById('answer-input');
+            const mcGrid = document.getElementById('mc-options-grid');
             const timerVal = document.getElementById('timer-val');
             const timerBox = document.getElementById('timer-box');
+            const timerBarTrack = document.getElementById('timer-bar-track');
+            const timerBarFill = document.getElementById('timer-bar-fill');
+            const progressDotsEl = document.getElementById('progress-dots');
+            const modeSetupUI = document.getElementById('mode-setup-ui');
             const quizUI = document.getElementById('quiz-ui');
             const resultsUI = document.getElementById('results-ui');
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnSkipQ = document.getElementById('btn-skip-q');
+            const btnExit = document.getElementById('btn-exit');
+            const btnRetryWrongSim = document.getElementById('btn-retry-wrong-sim');
+            const btnRestartSim = document.getElementById('btn-restart-sim');
+
+            function isMobileViewport() {
+                return window.innerWidth <= 768;
+            }
+
+            function renderProgressDots() {
+                progressDotsEl.innerHTML = '';
+                shuffled.forEach((_, idx) => {
+                    const d = document.createElement('div');
+                    d.className = 'q-dot';
+                    if (idx < history.length) {
+                        d.classList.add(history[idx].status);
+                    } else if (idx === currentIdx) {
+                        d.classList.add('current');
+                    }
+                    progressDotsEl.appendChild(d);
+                });
+            }
+
+            function showModeSetup() {
+                clearInterval(timer);
+                dot.style.display = 'none';
+                modeSetupUI.style.display = 'flex';
+                quizUI.style.display = 'none';
+                resultsUI.style.display = 'none';
+            }
+
+            function startSession(mode, subset = null) {
+                activeMode = mode;
+                isRetryRound = Array.isArray(subset) && subset.length > 0;
+                roundLimitSec = mode === 'mc' ? 15 : 20;
+                const pool = isRetryRound ? [...subset] : [...CONFIG.structures];
+                shuffled = pool.sort(() => Math.random() - 0.5);
+                currentIdx = 0;
+                history = [];
+
+                document.getElementById('total-q').textContent = shuffled.length;
+                modeSetupUI.style.display = 'none';
+                resultsUI.style.display = 'none';
+                quizUI.style.display = 'block';
+
+                if (activeMode === 'mc') {
+                    input.style.display = 'none';
+                    btnSubmit.style.display = 'none';
+                    mcGrid.style.display = 'flex';
+                } else {
+                    input.style.display = 'block';
+                    btnSubmit.style.display = 'flex';
+                    mcGrid.style.display = 'none';
+                }
+
+                if (activeMode === 'free') {
+                    timerBarTrack.style.display = 'none';
+                } else {
+                    timerBarTrack.style.display = 'block';
+                }
+
+                loadQuestion();
+            }
+
+            function buildMcOptions(correctItem) {
+                const others = CONFIG.structures
+                    .filter(s => s.name !== correctItem.name)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, 3);
+                const opts = [correctItem, ...others].sort(() => Math.random() - 0.5);
+
+                mcGrid.innerHTML = '';
+                opts.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'mc-option-btn';
+                    btn.textContent = opt.name;
+                    btn.addEventListener('click', () => {
+                        registerAnswer(false, opt.name);
+                    });
+                    mcGrid.appendChild(btn);
+                });
+            }
 
             function loadQuestion() {
                 if (currentIdx >= shuffled.length) {
@@ -625,46 +995,88 @@
                     return;
                 }
                 const item = shuffled[currentIdx];
-                input.value = '';
-                input.disabled = false;
-                input.focus();
-                
-                // Dot Estático e Branco durante o teste
-                dot.className = 'dot'; 
+                document.getElementById('current-q').textContent = currentIdx + 1;
+                renderProgressDots();
+
+                dot.className = 'dot';
                 dot.style.display = 'block';
                 dot.style.top = item.top + '%';
                 dot.style.left = item.left + '%';
-                
-                document.getElementById('current-q').textContent = currentIdx + 1;
+
+                questionStartMs = Date.now();
+
+                if (activeMode === 'mc') {
+                    buildMcOptions(item);
+                } else {
+                    input.value = '';
+                    input.disabled = false;
+                    if (!isMobileViewport()) {
+                        input.focus();
+                    }
+                }
+
                 resetTimer();
             }
 
             function resetTimer() {
                 clearInterval(timer);
-                timeLeft = 20;
+                timerBox.classList.remove('warning');
+
+                if (activeMode === 'free') {
+                    freeElapsed = 0;
+                    timerVal.textContent = '00:00';
+                    timer = setInterval(() => {
+                        freeElapsed++;
+                        const m = String(Math.floor(freeElapsed / 60)).padStart(2, '0');
+                        const s = String(freeElapsed % 60).padStart(2, '0');
+                        timerVal.textContent = `${m}:${s}`;
+                    }, 1000);
+                    return;
+                }
+
+                timeLeft = roundLimitSec;
                 updateTimerUI();
                 timer = setInterval(() => {
                     timeLeft--;
                     updateTimerUI();
-                    if (timeLeft <= 0) registerAnswer(true);
+                    if (timeLeft <= 0) registerAnswer(true, '', true);
                 }, 1000);
             }
 
             function updateTimerUI() {
                 timerVal.textContent = `00:${timeLeft < 10 ? '0' + timeLeft : timeLeft}`;
+                const pct = Math.max(0, (timeLeft / roundLimitSec) * 100);
+                timerBarFill.style.width = pct + '%';
                 if (timeLeft <= 5) timerBox.classList.add('warning');
                 else timerBox.classList.remove('warning');
             }
 
-            function registerAnswer(wasSkipped = false) {
+            function registerAnswer(wasSkipped = false, mcChoice = '', timedOut = false) {
                 if (currentIdx >= shuffled.length) return;
                 clearInterval(timer);
-                
-                const userText = input.value.trim().toLowerCase();
-                const correct = shuffled[currentIdx];
-                const isCorrect = !wasSkipped && userText === correct.name.toLowerCase();
 
-                history.push({ ...correct, status: isCorrect ? 'correct' : 'wrong' });
+                const elapsedSec = Math.max(1, Math.round((Date.now() - questionStartMs) / 1000));
+                const correct = shuffled[currentIdx];
+                const rawAnswer = activeMode === 'mc' ? mcChoice : input.value.trim();
+
+                let isCorrect = false;
+                if (!wasSkipped) {
+                    isCorrect = activeMode === 'mc'
+                        ? (rawAnswer === correct.name)
+                        : isAnatomyMatch(rawAnswer, correct.name);
+                }
+
+                let displayAnswer = rawAnswer;
+                if (timedOut) displayAnswer = 'Tempo esgotado';
+                else if (wasSkipped) displayAnswer = 'Pulada';
+                else if (!displayAnswer) displayAnswer = 'Em branco';
+
+                history.push({
+                    ...correct,
+                    status: isCorrect ? 'correct' : 'wrong',
+                    userAnswer: displayAnswer,
+                    elapsedSec: elapsedSec
+                });
                 currentIdx++;
                 loadQuestion();
             }
@@ -673,42 +1085,81 @@
                 clearInterval(timer);
                 dot.style.display = 'none';
                 quizUI.style.display = 'none';
+                modeSetupUI.style.display = 'none';
                 resultsUI.style.display = 'flex';
-                
+
                 const corrects = history.filter(h => h.status === 'correct').length;
                 const wrongs = history.length - corrects;
                 const pct = Math.round((corrects / history.length) * 100);
+                const totalElapsedSeconds = history.reduce((acc, h) => acc + (h.elapsedSec || 0), 0);
+                const avgSec = (totalElapsedSeconds / Math.max(1, history.length)).toFixed(1);
+                const earnedXp = corrects * 20 + (pct === 100 && !isRetryRound ? 50 : 0);
 
                 document.getElementById('txt-correct').textContent = corrects;
                 document.getElementById('txt-wrong').textContent = wrongs;
                 document.getElementById('final-pct').textContent = pct + '%';
                 document.getElementById('donut-fill').style.strokeDasharray = `${pct} 100`;
 
-                // Salva o último resultado real no localStorage
-                localStorage.setItem('simulado-last-score', JSON.stringify({
-                    corrects: corrects,
-                    wrongs: wrongs,
-                    pct: pct,
-                    date: new Date().toLocaleDateString('pt-BR')
-                }));
+                document.getElementById('review-stats-strip').innerHTML = `
+                    <span>⏱️ Média: ${avgSec}s/questão</span>
+                    <span>•</span>
+                    <span>⚡ +${earnedXp} XP</span>
+                `;
 
-                if (typeof Tracker !== 'undefined') {
-                    Tracker.recordSimuladoResult(corrects, wrongs, pct, 'sist_cardiovascular/face-diafragmatica', 'Face Diafragmática (Coração)');
+                if (!isRetryRound) {
+                    localStorage.setItem('simulado-last-score', JSON.stringify({
+                        corrects: corrects,
+                        wrongs: wrongs,
+                        pct: pct,
+                        date: new Date().toLocaleDateString('pt-BR')
+                    }));
+
+                    if (typeof Tracker !== 'undefined') {
+                        Tracker.recordSimuladoResult(
+                            corrects,
+                            wrongs,
+                            pct,
+                            'sist_cardiovascular/face-diafragmatica',
+                            'Face Diafragmática (Coração)',
+                            totalElapsedSeconds
+                        );
+                    }
                 }
 
-                let msg = "";
-                if (pct < 40) msg = "ESTUDE MAIS, REVISE AS ESTRUTURAS E VOLTE PARA FAZER O SIMULADO";
-                else if (pct < 70) msg = "VOCÊ ESTÁ QUASE LÁ, CONTINUE.";
-                else if (pct < 100) msg = "MUITO BOM, QUASE EXCELENTE.";
-                else msg = "EXCELENTE, FUTURO MONITOR DE ANATOMIA";
+                let msg = '';
+                if (pct < 40) msg = 'Revise as estruturas no modo Estudo e tente novamente — a repetição ativa fixa rápido!';
+                else if (pct < 70) msg = 'Bom progresso! Refaça as estruturas erradas para consolidar o conteúdo.';
+                else if (pct < 100) msg = 'Muito bom! Quase gabaritou — falta pouco para dominar esta vista.';
+                else msg = 'Excelente! Você dominou 100% das estruturas desta vista anatômica.';
                 document.getElementById('msg-feedback').textContent = msg;
+
+                const wrongItems = history.filter(h => h.status === 'wrong');
+                if (wrongItems.length > 0) {
+                    btnRetryWrongSim.style.display = 'flex';
+                    btnRetryWrongSim.textContent = `Refazer apenas as erradas (${wrongItems.length})`;
+                    btnRetryWrongSim.onclick = () => {
+                        startSession(activeMode, wrongItems.map(w => ({ name: w.name, top: w.top, left: w.left })));
+                    };
+                } else {
+                    btnRetryWrongSim.style.display = 'none';
+                }
 
                 const listUI = document.getElementById('review-list-ui');
                 listUI.innerHTML = '';
-                history.forEach((item, index) => {
+                history.forEach((item) => {
                     const li = document.createElement('li');
                     li.className = `review-item ${item.status}`;
-                    li.innerHTML = `<span>${item.name}</span> <span>${item.status === 'correct' ? '✓' : '✗'}</span>`;
+                    const subText = item.status === 'correct'
+                        ? `Respondido em ${item.elapsedSec}s`
+                        : `Sua resposta: ${escapeHtml(item.userAnswer)} · ${item.elapsedSec}s`;
+
+                    li.innerHTML = `
+                        <div class="review-item-content">
+                            <span>${escapeHtml(item.name)}</span>
+                            <span class="review-item-sub">${subText}</span>
+                        </div>
+                        <span>${item.status === 'correct' ? '✓' : '✗'}</span>
+                    `;
                     li.onclick = () => {
                         document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
                         li.classList.add('selected');
@@ -721,185 +1172,164 @@
                 });
             }
 
-            // --- Event Listeners para os botões ---
-            document.getElementById('btn-submit').onclick = () => {
-                registerAnswer(false);
-            };
-            document.getElementById('btn-skip').onclick = () => { 
-                location.href = 'face-diafragmatica.html'; // Redirect to study page
-            };
-            input.onkeypress = (e) => { if (e.key === 'Enter') registerAnswer(false); };
+            // --- EVENT LISTENERS ---
+            document.querySelectorAll('.mode-choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    startSession(btn.dataset.mode);
+                });
+            });
 
-            // Inicia a primeira pergunta após o carregamento da imagem ou imediatamente se já estiver carregada
-            const img = document.getElementById('mainImage');
-            if (img.complete) {
-                loadQuestion();
-            } else {
-                img.onload = loadQuestion;
+            btnSubmit.onclick = () => registerAnswer(false);
+            btnSkipQ.onclick = () => registerAnswer(true, '', false);
+            btnExit.onclick = () => { location.href = 'face-diafragmatica.html'; };
+            btnRestartSim.onclick = () => showModeSetup();
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    registerAnswer(false);
+                }
+            });
+
+            // Desativar cola e menu de contexto no input do simulado
+            if (input) {
+                input.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    if (typeof Auth !== 'undefined' && Auth.showToast) {
+                        Auth.showToast('Colar texto está desativado no Modo Simulado.', 'warning');
+                    }
+                });
+                input.addEventListener('copy', (e) => e.preventDefault());
+                input.addEventListener('cut', (e) => e.preventDefault());
+                input.addEventListener('drop', (e) => e.preventDefault());
+                input.addEventListener('contextmenu', (e) => e.preventDefault());
             }
 
-            // --- SISTEMA DE TOUR INTERATIVO PREMIUM PARA O SIMULADO ---
+            // --- SISTEMA DE TOUR INTERATIVO PARA O SIMULADO ---
             let tourBackdrop, tourPopover;
             let virtualCursor = null;
             let activeTourInterval = null;
             let activeTourTimeout = null;
+            let positionTourTimeout = null;
             let currentStepIdx = 0;
+
+            function prepareQuizForTour() {
+                modeSetupUI.style.display = 'none';
+                resultsUI.style.display = 'none';
+                quizUI.style.display = 'block';
+                input.style.display = 'block';
+                btnSubmit.style.display = 'flex';
+                mcGrid.style.display = 'none';
+                timerBarTrack.style.display = 'block';
+                timerBarFill.style.width = '100%';
+                document.getElementById('current-q').textContent = '1';
+                document.getElementById('total-q').textContent = '7';
+                shuffled = [...CONFIG.structures];
+                history = [];
+                currentIdx = 0;
+                renderProgressDots();
+            }
 
             const simuladoTourSteps = [
                 {
                     title: "Bem-vindo ao Modo Simulado",
-                    text: "Esta é a sua simulação de prova prática de anatomia. Aqui, você testará seus conhecimentos em tempo real sob condições reais de prova!",
-                    target: null,
-                    placement: "center",
+                    text: "Escolha entre **Prova Prática (20s)**, **Múltipla Escolha** (ótimo no celular) ou **Treino Livre** sem cronômetro.",
+                    target: "#mode-setup-ui",
+                    placement: "left",
                     action: () => {
                         hideVirtualCursor();
+                        showModeSetup();
                     }
                 },
                 {
                     title: "Identifique a Estrutura",
-                    text: "A cada rodada, um ponto branco será destacado na peça anatômica. Observe a sua localização atentamente e determine qual é a estrutura correspondente.",
+                    text: "A cada rodada, um ponto branco aparece na peça anatômica. Observe a localização com atenção para responder.",
                     target: "#dot-target",
-                    placement: "left", // Lateralizado para a esquerda do ponto para excelente visibilidade
+                    placement: "left",
                     action: () => {
                         hideVirtualCursor();
-                        // Força exibição do ponto no Ventrículo Esquerdo instantaneamente sem lag de transição
+                        prepareQuizForTour();
                         dot.style.transition = 'none';
                         dot.className = 'dot';
                         dot.style.display = 'block';
                         dot.style.top = '60%';
                         dot.style.left = '51.87%';
-                        setTimeout(() => {
-                            dot.style.transition = '';
-                        }, 50);
+                        setTimeout(() => { dot.style.transition = ''; }, 50);
                     }
                 },
                 {
-                    title: "Tempo Limite de Prova",
-                    text: "Você tem exatamente **20 segundos** para responder. Quando restarem 5 segundos ou menos, o cronômetro ficará vermelho e tremerá para alertá-lo!",
+                    title: "Cronômetro e Barra de Tempo",
+                    text: "Na Prova Prática você tem **20 segundos** por questão. Quando restarem 5 segundos, o alerta fica vermelho.",
                     target: "#timer-box",
                     placement: "left",
                     action: () => {
                         hideVirtualCursor();
+                        prepareQuizForTour();
                         clearInterval(timer);
                         timerVal.textContent = "00:05";
+                        timerBarFill.style.width = "25%";
                         timerBox.classList.add('warning');
                     }
                 },
                 {
-                    title: "Digite sua Resposta",
-                    text: "Escreva o nome técnico completo da estrutura anatômica neste campo. Veja a simulação prática a seguir:",
+                    title: "Correção Inteligente",
+                    text: "Acentos, maiúsculas e pequenas abreviações (como **A.**, **V.**, **VE**) são aceitas automaticamente!",
                     target: "#answer-input",
                     placement: "left",
                     action: () => {
+                        prepareQuizForTour();
                         input.value = "";
                         input.disabled = false;
+                        const textToType = "Ventrículo Esquerdo";
+                        let charIdx = 0;
                         activeTourTimeout = setTimeout(() => {
-                            glideCursorTo("#answer-input", (el) => {
-                                virtualCursor.classList.add('clicking');
-                                el.focus();
-                                activeTourTimeout = setTimeout(() => {
-                                    virtualCursor.classList.remove('clicking');
-                                    const textToType = "Ventrículo Esquerdo";
-                                    let charIdx = 0;
-                                    activeTourInterval = setInterval(() => {
-                                        if (charIdx < textToType.length) {
-                                            el.value += textToType[charIdx];
-                                            charIdx++;
-                                        } else {
-                                            clearInterval(activeTourInterval);
-                                            activeTourInterval = null;
-                                        }
-                                    }, 80);
-                                }, 300);
-                            });
-                        }, 500);
+                            if (isMobileViewport()) {
+                                activeTourInterval = setInterval(() => {
+                                    if (charIdx < textToType.length) {
+                                        input.value += textToType[charIdx++];
+                                    } else {
+                                        clearInterval(activeTourInterval);
+                                        activeTourInterval = null;
+                                    }
+                                }, 65);
+                            } else {
+                                glideCursorTo("#answer-input", (el) => {
+                                    virtualCursor.classList.add('clicking');
+                                    el.focus();
+                                    activeTourTimeout = setTimeout(() => {
+                                        virtualCursor.classList.remove('clicking');
+                                        activeTourInterval = setInterval(() => {
+                                            if (charIdx < textToType.length) {
+                                                el.value += textToType[charIdx++];
+                                            } else {
+                                                clearInterval(activeTourInterval);
+                                                activeTourInterval = null;
+                                            }
+                                        }, 70);
+                                    }, 250);
+                                });
+                            }
+                        }, 300);
                     }
                 },
                 {
-                    title: "Confirme e Avance",
-                    text: "Clique no botão **Próxima** ou pressione **Enter** para registrar sua resposta. O simulado avançará para a próxima questão automaticamente.",
-                    target: "#btn-submit",
-                    placement: "left",
-                    action: () => {
-                        input.value = "Ventrículo Esquerdo";
-                        activeTourTimeout = setTimeout(() => {
-                            glideCursorTo("#btn-submit", (btn) => {
-                                virtualCursor.classList.add('clicking');
-                                
-                                const ripple = document.createElement('div');
-                                ripple.className = 'virtual-ripple';
-                                ripple.style.left = virtualCursor.style.left;
-                                ripple.style.top = virtualCursor.style.top;
-                                document.body.appendChild(ripple);
-                                setTimeout(() => ripple.remove(), 500);
-
-                                activeTourTimeout = setTimeout(() => {
-                                    virtualCursor.classList.remove('clicking');
-                                }, 300);
-                            });
-                        }, 500);
-                    }
-                },
-                {
-                    title: "Resultado e Desempenho",
-                    text: "Ao finalizar todas as estruturas, você receberá seus resultados contendo a porcentagem de acertos, a lista de erros e acertos e uma mensagem de feedback personalizada.",
-                    target: "#results-ui",
-                    placement: "left",
-                    blurImage: true,
-                    action: () => {
-                        hideVirtualCursor();
-                        
-                        // Simula resultados realistas
-                        const mockHistory = [
-                            { name: "Ventrículo Esquerdo", top: 60.00, left: 51.87, status: "correct" },
-                            { name: "Artéria Marginal Esquerda", top: 46.34, left: 27.09, status: "correct" },
-                            { name: "Seio Coronário", top: 38.81, left: 61.38, status: "correct" },
-                            { name: "Ramos Ventriculares Posteriores", top: 46.38, left: 39.48, status: "correct" },
-                            { name: "Aurícula Esquerda", top: 37.73, left: 28.24, status: "correct" },
-                            { name: "Ápice do Coração", top: 84.85, left: 44.38, status: "wrong" },
-                            { name: "Veia Interventricular Posterior", top: 52.43, left: 69.74, status: "wrong" }
-                        ];
-                        
-                        injectMockResults(mockHistory);
-                    }
-                },
-                {
-                    title: "Revisão Dinâmica",
-                    text: "Na lista de revisão, clique em qualquer estrutura para visualizar seu ponto na peça anatômica. O ponto piscará em **verde para acerto** ou **vermelho para erro**!",
+                    title: "Revisão Interativa e Refazer Erros",
+                    text: "Ao final, toque em qualquer estrutura da lista para piscar o ponto em **verde (acerto)** ou **vermelho (erro)** e refaça apenas as que errou!",
                     target: "#review-list-ui",
                     placement: "left",
                     noSpotlight: true,
                     action: () => {
-                        // Garante que os mock results estão lá
                         const mockHistory = [
-                            { name: "Ventrículo Esquerdo", top: 60.00, left: 51.87, status: "correct" },
-                            { name: "Artéria Marginal Esquerda", top: 46.34, left: 27.09, status: "correct" },
-                            { name: "Seio Coronário", top: 38.81, left: 61.38, status: "correct" },
-                            { name: "Ramos Ventriculares Posteriores", top: 46.38, left: 39.48, status: "correct" },
-                            { name: "Aurícula Esquerda", top: 37.73, left: 28.24, status: "correct" },
-                            { name: "Ápice do Coração", top: 84.85, left: 44.38, status: "wrong" },
-                            { name: "Veia Interventricular Posterior", top: 52.43, left: 69.74, status: "wrong" }
+                            { name: "Ventrículo Esquerdo", top: 60.00, left: 51.87, status: "correct", userAnswer: "Ventrículo Esquerdo", elapsedSec: 5 },
+                            { name: "Artéria Marginal Esquerda", top: 46.34, left: 27.09, status: "correct", userAnswer: "Artéria Marginal Esquerda", elapsedSec: 7 },
+                            { name: "Seio Coronário", top: 38.81, left: 61.38, status: "correct", userAnswer: "Seio Coronário", elapsedSec: 4 },
+                            { name: "Ápice do Coração", top: 84.85, left: 44.38, status: "wrong", userAnswer: "Pulada", elapsedSec: 12 }
                         ];
                         injectMockResults(mockHistory);
-                        
                         activeTourTimeout = setTimeout(() => {
-                            glideCursorTo('.review-item.wrong', (li) => {
-                                virtualCursor.classList.add('clicking');
-                                
-                                const ripple = document.createElement('div');
-                                ripple.className = 'virtual-ripple';
-                                ripple.style.left = virtualCursor.style.left;
-                                ripple.style.top = virtualCursor.style.top;
-                                document.body.appendChild(ripple);
-                                setTimeout(() => ripple.remove(), 500);
-
-                                li.click();
-                                
-                                activeTourTimeout = setTimeout(() => {
-                                    virtualCursor.classList.remove('clicking');
-                                }, 400);
-                            });
-                        }, 600);
+                            const wrongLi = document.querySelector('.review-item.wrong');
+                            if (wrongLi) wrongLi.click();
+                        }, 450);
                     }
                 }
             ];
@@ -922,24 +1352,15 @@
             }
 
             function hideVirtualCursor() {
-                if (virtualCursor) {
-                    virtualCursor.style.display = 'none';
-                }
+                if (virtualCursor) virtualCursor.style.display = 'none';
             }
 
             function cleanupTourActions() {
-                if (activeTourInterval) {
-                    clearInterval(activeTourInterval);
-                    activeTourInterval = null;
-                }
-                if (activeTourTimeout) {
-                    clearTimeout(activeTourTimeout);
-                    activeTourTimeout = null;
-                }
+                if (activeTourInterval) { clearInterval(activeTourInterval); activeTourInterval = null; }
+                if (activeTourTimeout) { clearTimeout(activeTourTimeout); activeTourTimeout = null; }
+                if (positionTourTimeout) { clearTimeout(positionTourTimeout); positionTourTimeout = null; }
                 hideVirtualCursor();
-                if (virtualCursor) {
-                    virtualCursor.classList.remove('clicking');
-                }
+                if (virtualCursor) virtualCursor.classList.remove('clicking');
                 document.querySelectorAll('.virtual-ripple').forEach(r => r.remove());
                 timerBox.classList.remove('warning');
             }
@@ -947,49 +1368,54 @@
             function glideCursorTo(selector, callback) {
                 const el = document.querySelector(selector);
                 if (!el) { if (callback) callback(); return; }
-                
                 spawnVirtualCursor();
-                
                 if (virtualCursor.style.display === 'none' || !virtualCursor.style.left) {
                     virtualCursor.style.left = (window.innerWidth / 2 + window.scrollX) + 'px';
                     virtualCursor.style.top = (window.innerHeight / 2 + window.scrollY) + 'px';
                     virtualCursor.style.display = 'block';
                 }
-
                 const center = getElementCenter(el);
-                
                 activeTourTimeout = setTimeout(() => {
                     virtualCursor.style.left = center.x + 'px';
                     virtualCursor.style.top = center.y + 'px';
-                    
                     activeTourTimeout = setTimeout(() => {
                         if (callback) callback(el);
-                    }, 950);
+                    }, 850);
                 }, 50);
             }
 
             function injectMockResults(mockHistory) {
                 dot.style.display = 'none';
+                modeSetupUI.style.display = 'none';
                 quizUI.style.display = 'none';
                 resultsUI.style.display = 'flex';
-                
+
                 const corrects = mockHistory.filter(h => h.status === 'correct').length;
                 const pct = Math.round((corrects / mockHistory.length) * 100);
-
                 document.getElementById('txt-correct').textContent = corrects;
                 document.getElementById('txt-wrong').textContent = mockHistory.length - corrects;
                 document.getElementById('final-pct').textContent = pct + '%';
                 document.getElementById('donut-fill').style.strokeDasharray = `${pct} 100`;
-
-                let msg = "MUITO BOM, QUASE EXCELENTE.";
-                document.getElementById('msg-feedback').textContent = msg;
+                document.getElementById('review-stats-strip').innerHTML = '<span>⏱️ Média: 7.0s/questão</span><span>•</span><span>⚡ +60 XP</span>';
+                document.getElementById('msg-feedback').textContent = 'Muito bom! Quase gabaritou — falta pouco para dominar esta vista.';
+                btnRetryWrongSim.style.display = 'flex';
+                btnRetryWrongSim.textContent = 'Refazer apenas as erradas (1)';
 
                 const listUI = document.getElementById('review-list-ui');
                 listUI.innerHTML = '';
                 mockHistory.forEach((item) => {
                     const li = document.createElement('li');
                     li.className = `review-item ${item.status}`;
-                    li.innerHTML = `<span>${item.name}</span> <span>${item.status === 'correct' ? '✓' : '✗'}</span>`;
+                    const sub = item.status === 'correct'
+                        ? `Respondido em ${item.elapsedSec}s`
+                        : `Sua resposta: ${escapeHtml(item.userAnswer)} · ${item.elapsedSec}s`;
+                    li.innerHTML = `
+                        <div class="review-item-content">
+                            <span>${escapeHtml(item.name)}</span>
+                            <span class="review-item-sub">${sub}</span>
+                        </div>
+                        <span>${item.status === 'correct' ? '✓' : '✗'}</span>
+                    `;
                     li.onclick = () => {
                         document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
                         li.classList.add('selected');
@@ -1005,7 +1431,6 @@
             function startTour() {
                 cleanupTourActions();
                 currentStepIdx = 0;
-                
                 if (!tourBackdrop) {
                     tourBackdrop = document.createElement('div');
                     tourBackdrop.className = 'tour-backdrop';
@@ -1015,37 +1440,29 @@
                     tourPopover.className = 'tour-popover';
                     document.body.appendChild(tourPopover);
                 }
-
                 tourBackdrop.classList.add('active');
                 tourPopover.classList.add('active');
-                
                 clearInterval(timer);
                 renderStep();
             }
 
             function renderStep() {
                 cleanupTourActions();
-                
                 document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
 
                 const step = simuladoTourSteps[currentStepIdx];
-
                 const imgViewport = document.querySelector('.image-viewport');
                 if (imgViewport) {
-                    if (step.blurImage) {
-                        imgViewport.classList.add('tour-blur-image');
-                    } else {
-                        imgViewport.classList.remove('tour-blur-image');
-                    }
+                    imgViewport.classList.toggle('tour-blur-image', Boolean(step.blurImage));
                 }
-                
+
+                if (step.action) step.action();
+
                 let targetEl = null;
                 let positionTargetEl = null;
                 if (step.target) {
                     positionTargetEl = document.querySelector(step.target);
-                    if (!step.noSpotlight) {
-                        targetEl = positionTargetEl;
-                    }
+                    if (!step.noSpotlight) targetEl = positionTargetEl;
                 }
 
                 if (!targetEl) {
@@ -1068,14 +1485,14 @@
                 tourPopover.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px;">Etapa ${currentStepIdx + 1} de ${simuladoTourSteps.length}</span>
-                        <button id="tour-close-x" style="background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1; transition: 0.2s; font-weight: 700;">&times;</button>
+                        <button id="tour-close-x" style="background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1; font-weight: 700;">&times;</button>
                     </div>
-                    <div style="width: 100%; height: 4px; background: rgba(0, 0, 0, 0.08); border-radius: 2px; margin-bottom: 16px; overflow: hidden;">
+                    <div style="width: 100%; height: 4px; background: rgba(0, 0, 0, 0.08); border-radius: 2px; margin-bottom: 14px; overflow: hidden;">
                         <div style="width: ${progressPercent}%; height: 100%; background: var(--accent); transition: width 0.3s ease; border-radius: 2px;"></div>
                     </div>
                     <h4>${step.title}</h4>
-                    <p style="margin: 0 0 16px; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted);">${step.text}</p>
-                    <div class="tour-buttons" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px;">
+                    <p style="margin: 0 0 14px; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted);">${formatTourText(step.text)}</p>
+                    <div class="tour-buttons">
                         <button class="tour-btn tour-btn-skip" id="tour-skip-btn" style="background: transparent; color: #EF4444; font-size: 0.78rem; font-weight: 700;">Pular Guia</button>
                         <div style="display: flex; gap: 8px;">
                             ${currentStepIdx > 0 ? '<button class="tour-btn tour-btn-prev" id="tour-prev-btn">Voltar</button>' : ''}
@@ -1086,7 +1503,6 @@
 
                 document.getElementById('tour-close-x').addEventListener('click', endTour);
                 document.getElementById('tour-skip-btn').addEventListener('click', endTour);
-                
                 document.getElementById('tour-next-btn').addEventListener('click', () => {
                     if (currentStepIdx < simuladoTourSteps.length - 1) {
                         currentStepIdx++;
@@ -1095,7 +1511,6 @@
                         endTour();
                     }
                 });
-                
                 const prevBtn = document.getElementById('tour-prev-btn');
                 if (prevBtn) {
                     prevBtn.addEventListener('click', () => {
@@ -1106,37 +1521,38 @@
                     });
                 }
 
-                if (positionTargetEl) {
-                    if (targetEl) {
-                        targetEl.classList.add('tour-highlight');
+                if (targetEl) targetEl.classList.add('tour-highlight');
+
+                if (isMobileViewport()) {
+                    // Em celulares o CSS fixa .tour-popover como bottom sheet na base da tela
+                    tourPopover.style.position = '';
+                    tourPopover.style.left = '';
+                    tourPopover.style.top = '';
+                    tourPopover.style.transform = '';
+                    if (positionTargetEl) {
+                        positionTargetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     }
+                    return;
+                }
+
+                if (positionTargetEl) {
                     positionTargetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
-
-                    activeTourTimeout = setTimeout(() => {
-                        // Executa a ação ANTES de obter o BoundingClientRect para garantir
-                        // que qualquer mudança de visibilidade (ex: resultsUI display: flex)
-                        // seja aplicada primeiro e as coordenadas lidas sejam 100% corretas.
-                        if (step.action) {
-                            step.action();
-                        }
-
+                    positionTourTimeout = setTimeout(() => {
                         const rTarget = positionTargetEl.getBoundingClientRect();
-                        
                         tourPopover.style.position = 'absolute';
                         tourPopover.style.transform = 'none';
-                        
                         const forceReflow = tourPopover.offsetHeight;
                         const rPopover = tourPopover.getBoundingClientRect();
 
                         let top = window.scrollY + rTarget.top + (rTarget.height / 2) - (rPopover.height / 2);
                         let left = window.scrollX + rTarget.left + rTarget.width + 24;
 
-                        if (step.placement === "left") {
+                        if (step.placement === 'left') {
                             left = window.scrollX + rTarget.left - rPopover.width - 24;
-                        } else if (step.placement === "bottom") {
+                        } else if (step.placement === 'bottom') {
                             left = window.scrollX + rTarget.left + (rTarget.width / 2) - (rPopover.width / 2);
                             top = window.scrollY + rTarget.bottom + 24;
-                        } else if (step.placement === "top") {
+                        } else if (step.placement === 'top') {
                             left = window.scrollX + rTarget.left + (rTarget.width / 2) - (rPopover.width / 2);
                             top = window.scrollY + rTarget.top - rPopover.height - 24;
                         }
@@ -1149,20 +1565,12 @@
 
                         tourPopover.style.left = left + 'px';
                         tourPopover.style.top = top + 'px';
-                    }, 100);
+                    }, 80);
                 } else {
                     tourPopover.style.position = 'fixed';
                     tourPopover.style.left = '50%';
                     tourPopover.style.top = '50%';
                     tourPopover.style.transform = 'translate(-50%, -50%)';
-                    tourPopover.style.left = '';
-                    tourPopover.style.top = '';
-                    tourPopover.style.left = '50%';
-                    tourPopover.style.top = '50%';
-                    
-                    if (step.action) {
-                        step.action();
-                    }
                 }
             }
 
@@ -1174,73 +1582,38 @@
                 }
                 if (tourPopover) tourPopover.classList.remove('active');
                 document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-                
+
                 const imgViewport = document.querySelector('.image-viewport');
-                if (imgViewport) {
-                    imgViewport.classList.remove('tour-blur-image');
-                }
+                if (imgViewport) imgViewport.classList.remove('tour-blur-image');
 
-                // Restaura o simulado para a primeira pergunta limpa
-                currentIdx = 0;
-                history = [];
-                input.value = "";
-                input.disabled = false;
-                timerBox.classList.remove('warning');
-                
-                // Exibe de volta o quiz UI e esconde a tela de resultados
-                quizUI.style.display = 'block';
-                resultsUI.style.display = 'none';
-                
-                // Reinicia as perguntas de forma embaralhada
-                shuffled = [...CONFIG.structures].sort(() => Math.random() - 0.5);
-                loadQuestion();
-
+                showModeSetup();
                 localStorage.setItem('simulado-tour-auto-v2', 'true');
             }
 
-            // Desativar cola e contexto no input do simulado
-            const ansInput = document.getElementById('answer-input');
-            if (ansInput) {
-                ansInput.addEventListener('paste', (e) => {
-                    e.preventDefault();
-                    if (typeof Auth !== 'undefined' && Auth.showToast) {
-                        Auth.showToast("Cole de texto desativado no Modo Simulado.", "warning");
-                    }
-                });
-                ansInput.addEventListener('copy', (e) => e.preventDefault());
-                ansInput.addEventListener('cut', (e) => e.preventDefault());
-                ansInput.addEventListener('drop', (e) => e.preventDefault());
-                ansInput.addEventListener('contextmenu', (e) => e.preventDefault());
-            }
-
-            // Vincula o botão do header
             const tourStartBtn = document.getElementById('tourStartBtn');
-            if (tourStartBtn) {
-                tourStartBtn.addEventListener('click', startTour);
-            }
+            if (tourStartBtn) tourStartBtn.addEventListener('click', startTour);
 
-            // Fechar tour com tecla Esc
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && tourPopover && tourPopover.classList.contains('active')) {
                     endTour();
                 }
             });
 
-            // Iniciar tour automaticamente no primeiro acesso ao Simulado
+            // Iniciar na tela de escolha de modo; abrir tour no primeiro acesso
+            showModeSetup();
             if (!localStorage.getItem('simulado-tour-auto-v2')) {
                 setTimeout(() => {
                     if (!localStorage.getItem('simulado-tour-auto-v2')) {
                         startTour();
                     }
-                }, 600);
+                }, 500);
             }
-
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../assets/js/supabase-config.js"></script>
     <script src="../../assets/js/theme-toggle.js"></script>
-    <script src="../../assets/js/tracker.js"></script>
-    <script src="../../assets/js/auth.js?v=2.5"></script>
+    <script src="../../assets/js/tracker.js?v=2.6"></script>
+    <script src="../../assets/js/auth.js?v=2.6"></script>
 </body>
 </html>

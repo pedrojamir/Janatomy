@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (pct < 40) msg = "ESTUDE MAIS, REVISE AS ESTRUTURAS E VOLTE PARA FAZER O SIMULADO";
         else if (pct < 70) msg = "VOCÊ ESTÁ QUASE LÁ, CONTINUE.";
         else if (pct < 100) msg = "MUITO BOM, QUASE EXCELENTE.";
-        else msg = "EXCELENTE, FUTURO MONITOR DE ANATOMIA";
+        else msg = "EXCELENTE! VOCÊ DOMINOU 100% DESTA VISTA ANATÔMICA.";
         document.getElementById('msg-feedback').textContent = msg;
 
         const listUI = document.getElementById('review-list-ui');

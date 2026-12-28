@@ -1291,3 +1291,67 @@ body.dark-mode .dash-tab-btn.active {
         text-align: left;
     }
 }
+
+/* --- BOTÃO DE PERFIL ULTRA COMPACTO NO CELULAR (1 LINHA NO HEADER) --- */
+@media (max-width: 768px) {
+    .user-menu-container {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .btn-desempenho {
+        padding: 4px 10px 4px 5px;
+        gap: 7px;
+        max-width: 175px;
+    }
+
+    .skeleton-avatar-badge,
+    .user-avatar-badge {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+    }
+
+    .skeleton-avatar-badge svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .user-info-text {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .user-name-title {
+        font-size: 0.76rem;
+        max-width: 98px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+    }
+
+    .user-mat-pill {
+        font-size: 0.62rem;
+        padding: 1px 6px;
+        white-space: nowrap;
+    }
+
+    .btn-login-trigger {
+        padding: 6px 12px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 400px) {
+    .btn-desempenho {
+        max-width: 142px;
+        padding: 3px 8px 3px 4px;
+    }
+
+    .user-name-title {
+        max-width: 74px;
+        font-size: 0.72rem;
+    }
+}

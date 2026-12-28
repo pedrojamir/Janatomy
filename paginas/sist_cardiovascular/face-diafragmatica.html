@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/main.css?v=2.4">
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.4">
-    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.4">
+    <link rel="stylesheet" href="../../assets/css/main.css?v=2.6">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.6">
+    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.6">
     <style>
         .marker-label, .revealed-answer, .flashcard-input {
             line-height: 1.4 !important;
@@ -151,11 +151,19 @@
 
             <!-- CONTROLES FLASHCARD -->
             <div id="flashcard-controls" class="hidden">
-                <h3 style="margin:0 0 15px; font-size: 1rem;">Modo Flashcards</h3>
+                <div class="flashcard-header-row">
+                    <h3>Modo Flashcards</h3>
+                    <span id="flashcard-progress-pill" class="flashcard-count-pill">0 / 0 preenchidas</span>
+                </div>
+                <div id="flashcard-hint-box" class="flashcard-hint-box hidden"></div>
                 <button id="checkBtn" class="btn-action btn-primary">Validar Respostas</button>
-                <button id="showAnswersBtn" class="btn-action hidden" style="background: var(--cor-razoavel); color: #000;">Revelar Gabarito</button>
+                <div class="flashcard-secondary-grid">
+                    <button id="hintBtn" type="button" class="btn-action btn-hint">💡 Dica</button>
+                    <button id="showAnswersBtn" type="button" class="btn-action hidden" style="background: var(--cor-razoavel); color: #0F172A;">Gabarito</button>
+                    <button id="retryWrongBtn" type="button" class="btn-action btn-retry-wrong hidden">Refazer erros</button>
+                </div>
                 <div id="score-display" class="hidden"></div>
-                <button id="resetBtn" class="btn-action" style="margin-top: 20px; background: var(--bg-body); border: 1px solid var(--border);">Sair do Modo</button>
+                <button id="resetBtn" class="btn-action" style="margin-top: 14px; background: var(--bg-body); border: 1px solid var(--border); color: var(--text-main);">Voltar ao Estudo</button>
             </div>
         </section>
     </main>
@@ -173,8 +181,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../assets/js/supabase-config.js"></script>
     <script src="../../assets/js/theme-toggle.js"></script>
-    <script src="../../assets/js/tracker.js?v=2.2"></script>
-    <script src="../../assets/js/auth.js?v=2.5"></script>
-    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.4" defer></script>
+    <script src="../../assets/js/tracker.js?v=2.6"></script>
+    <script src="../../assets/js/auth.js?v=2.6"></script>
+    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.6" defer></script>
 </body>
 </html>
