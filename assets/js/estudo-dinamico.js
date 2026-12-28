@@ -322,8 +322,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (currentMode !== 'study') return;
                 const marker = document.getElementById(id);
                 clickCounts[id]++;
-                marker.classList.remove('active', 'razoavel', 'facil');
-                link.classList.remove('active', 'razoavel', 'facil');
+                marker.classList.remove('active', 'dificil', 'razoavel', 'facil');
+                link.classList.remove('active', 'dificil', 'razoavel', 'facil');
 
                 if (clickCounts[id] >= 4) {
                     clickCounts[id] = 0; 
@@ -336,15 +336,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     link.classList.add('active');
                     if (clickCounts[id] === 2) {
                         marker.classList.add('razoavel');
+                        link.classList.add('razoavel');
                         marker.dataset.difficultyColor = 'var(--cor-razoavel)';
                         marker.dataset.difficultyShadow = 'var(--cor-razoavel-shadow)';
                     } else if (clickCounts[id] === 3) {
                         marker.classList.add('facil');
+                        link.classList.add('facil');
                         marker.dataset.difficultyColor = 'var(--cor-facil)';
                         marker.dataset.difficultyShadow = 'var(--cor-facil-shadow)';
                     } else { // clickCounts[id] === 1
-                        marker.classList.remove('razoavel', 'facil');
                         marker.classList.add('dificil');
+                        link.classList.add('dificil');
                         marker.dataset.difficultyColor = 'var(--cor-dificil)';
                         marker.dataset.difficultyShadow = 'var(--cor-dificil-shadow)';
                     }
@@ -354,18 +356,80 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     updateClinicalCorrelation(id);
                 }
+                updateStudyProgress();
                 setTimeout(() => updateLine(id), 10);
             });
         });
+
+        function updateStudyProgress() {
+            const allLinks = document.querySelectorAll('.checklist a');
+            const activeLinks = document.querySelectorAll('.checklist a.active');
+            const total = allLinks.length;
+            const count = activeLinks.length;
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+            const textEl = document.getElementById('study-progress-text');
+            const fillEl = document.getElementById('study-progress-fill');
+            if (textEl) textEl.textContent = `${count} de ${total} marcadas`;
+            if (fillEl) fillEl.style.width = `${pct}%`;
+        }
+
+        const btnShowAll = document.getElementById('btnShowAll');
+        if (btnShowAll) {
+            btnShowAll.onclick = () => {
+                if (currentMode !== 'study') return;
+                document.querySelectorAll('.checklist a').forEach(link => {
+                    const id = link.dataset.target;
+                    if (!clickCounts[id]) {
+                        clickCounts[id] = 1;
+                        const marker = document.getElementById(id);
+                        if (marker) {
+                            marker.classList.remove('razoavel', 'facil');
+                            marker.classList.add('active', 'dificil');
+                            marker.dataset.difficultyColor = 'var(--cor-dificil)';
+                            marker.dataset.difficultyShadow = 'var(--cor-dificil-shadow)';
+                        }
+                        link.classList.remove('razoavel', 'facil');
+                        link.classList.add('active', 'dificil');
+                    }
+                });
+                updateStudyProgress();
+                syncClinicalTabState();
+                setTimeout(updateAllLines, 20);
+            };
+        }
+
+        const btnClearAll = document.getElementById('btnClearAll');
+        if (btnClearAll) {
+            btnClearAll.onclick = () => {
+                if (currentMode !== 'study') return;
+                document.querySelectorAll('.checklist a').forEach(link => {
+                    const id = link.dataset.target;
+                    clickCounts[id] = 0;
+                    const marker = document.getElementById(id);
+                    if (marker) {
+                        marker.classList.remove('active', 'dificil', 'razoavel', 'facil');
+                        marker.removeAttribute('data-difficulty-color');
+                        marker.removeAttribute('data-difficulty-shadow');
+                    }
+                    link.classList.remove('active', 'dificil', 'razoavel', 'facil');
+                    updateLine(id);
+                });
+                if (infoPanel) infoPanel.classList.add('hidden');
+                updateStudyProgress();
+                syncClinicalTabState();
+            };
+        }
+        updateStudyProgress();
 
         // Controles de abas
         const tabEstudoBtn = document.getElementById('tab-estudo-btn');
         const tabLegendaBtn = document.getElementById('tab-legenda-btn');
         const tabCorrelacaoBtn = document.getElementById('tab-correlacao-btn');
 
-        tabEstudoBtn.onclick = (e) => switchTab(e, 'tab-estudo');
-        tabLegendaBtn.onclick = (e) => switchTab(e, 'tab-legenda');
-        tabCorrelacaoBtn.onclick = (e) => switchTab(e, 'tab-correlacao-clinica');
+        if (tabEstudoBtn) tabEstudoBtn.onclick = (e) => switchTab(e, 'tab-estudo');
+        if (tabLegendaBtn) tabLegendaBtn.onclick = (e) => switchTab(e, 'tab-legenda');
+        if (tabCorrelacaoBtn) tabCorrelacaoBtn.onclick = (e) => switchTab(e, 'tab-correlacao-clinica');
 
         // Font sizes
         document.getElementById('fontSizeDec').onclick = () => adjustFontSize(-1);

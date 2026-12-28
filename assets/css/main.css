@@ -41,6 +41,29 @@ header h1 {
     letter-spacing: -0.5px;
 }
 
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    margin-right: 4px;
+}
+
+.brand-logo img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(8px);
+}
+
 /* --- BOTÃO DE TEMA E AÇÕES --- */
 .btn-theme {
     background: rgba(255, 255, 255, 0.15);

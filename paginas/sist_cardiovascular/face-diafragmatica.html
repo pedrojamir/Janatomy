@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/main.css?v=2.2">
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.2">
-    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.3">
+    <link rel="stylesheet" href="../../assets/css/main.css?v=2.4">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.4">
+    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.4">
     <style>
         .marker-label, .revealed-answer, .flashcard-input {
             line-height: 1.4 !important;
@@ -52,16 +52,31 @@
             <div id="tabs-wrapper">
                 <div class="tabs-pills">
                     <button class="tab-pill active" onclick="switchTab(event, 'tab-estudo')">Estudo</button>
-                    <button class="tab-pill" onclick="switchTab(event, 'tab-legenda')">Legenda</button>
                     <button class="tab-pill" onclick="switchTab(event, 'tab-correlacao-clinica')">Correlação Clínica</button>
                 </div>
 
                 <div id="tab-estudo" class="tab-content active">
-                    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--bg-body); border-radius: 12px; border: 1px solid var(--border);">
-                        <span style="font-weight: 700; font-size: 0.75rem; color: var(--text-muted);">TAMANHO:</span>
-                        <div style="display: flex; gap: 8px;">
-                            <button onclick="adjustFontSize(-1)" style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 700;">-A</button>
-                            <button onclick="adjustFontSize(1)" style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 700;">+A</button>
+                    <div class="study-toolbar">
+                        <div class="study-toolbar-top">
+                            <span class="study-progress-label" id="study-progress-text">0 de 7 marcadas</span>
+                            <div class="font-pill-group" aria-label="Tamanho da fonte dos rótulos">
+                                <button type="button" class="font-pill-btn" onclick="adjustFontSize(-1)" title="Diminuir rótulos">-A</button>
+                                <button type="button" class="font-pill-btn" onclick="adjustFontSize(1)" title="Aumentar rótulos">+A</button>
+                            </div>
+                        </div>
+                        <div class="study-progress-track">
+                            <div class="study-progress-fill" id="study-progress-fill"></div>
+                        </div>
+                        <div class="study-toolbar-bottom">
+                            <div class="inline-legend" title="Cliques: 1 Crítico · 2 Razoável · 3 Domínio · 4 Limpa">
+                                <span class="legend-item"><span class="legend-dot dificil"></span>Crítico</span>
+                                <span class="legend-item"><span class="legend-dot razoavel"></span>Razoável</span>
+                                <span class="legend-item"><span class="legend-dot facil"></span>Domínio</span>
+                            </div>
+                            <div class="quick-actions">
+                                <button type="button" class="quick-action-btn" id="btnShowAll">Mostrar</button>
+                                <button type="button" class="quick-action-btn" id="btnClearAll">Limpar</button>
+                            </div>
                         </div>
                     </div>
 
@@ -75,46 +90,38 @@
                         <li><a href="#" data-target="veia-interventricular-posterior" data-info="Acompanha a artéria homônima no sulco.">Veia Interventricular Posterior</a></li>
                     </ul>
 
-                    <div id="info-panel" class="hidden" style="margin-top: 20px; padding: 15px; border-radius: 8px; background: var(--bg-body); border-left: 4px solid var(--accent);">
+                    <div id="info-panel" class="hidden" style="margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--bg-body); border: 1px solid var(--border); border-left: 4px solid var(--accent);">
                         <h4 id="info-title" style="margin: 0; color: var(--accent); font-size: 0.9rem;">Estrutura</h4>
-                        <p id="info-text" style="margin-top: 5px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;"></p>
+                        <p id="info-text" style="margin: 5px 0 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.45;"></p>
                     </div>
 
-                    <button id="flashcardBtn" class="btn-action btn-primary" style="margin-top: 20px;">Iniciar Flashcards</button>
-                    <button id="btn-ir-simulado" class="btn-action btn-primary" style="margin-top: 10px; margin-bottom: 20px;" onclick="location.href='face-diafragmatica-simulado.html'">
-                        <span>Ir para Simulado</span>
-                    </button>
-
                     <!-- Card de Último Resultado do Simulado -->
-                    <div id="last-simulado-card" class="hidden" style="margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--bg-body); border: 1.5px solid var(--border); border-left: 5px solid var(--accent); box-shadow: var(--shadow);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <span style="font-weight: 800; font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px;">Último Simulado</span>
-                            <span id="last-simulado-date" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">00/00/0000</span>
+                    <div id="last-simulado-card" class="hidden" style="margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border); border-left: 4px solid var(--accent);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-weight: 800; font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.8px;">Último Simulado</span>
+                            <span id="last-simulado-date" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">00/00/0000</span>
                         </div>
                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                            <div style="display: flex; flex-direction: column; gap: 4px;">
-                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);">
+                            <div style="display: flex; flex-direction: column; gap: 3px;">
+                                <div style="font-size: 1rem; font-weight: 800; color: var(--text-main);">
                                     Aproveitamento: <span id="last-simulado-pct" style="color: var(--accent);">0%</span>
                                 </div>
-                                <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">
+                                <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">
                                     <span id="last-simulado-corrects" style="color: var(--cor-facil);">0</span> acertos / 
                                     <span id="last-simulado-wrongs" style="color: var(--cor-dificil);">0</span> erros
                                 </div>
                             </div>
-                            <!-- Mini circular indicator/badge -->
-                            <div id="last-simulado-badge" style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); border: 2.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 800;">
+                            <div id="last-simulado-badge" style="width: 42px; height: 42px; border-radius: 50%; background: var(--bg-card); border: 2.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800;">
                                 0%
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div id="tab-legenda" class="tab-content">
-                    <p style="font-size: 0.85rem;">Domínio por clique:</p>
-                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
-                        <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 40px; height: 20px; border: 2px solid var(--cor-dificil); border-radius: 4px; background: black;"></div> <span>1 Clique: Crítico</span></div>
-                        <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 40px; height: 20px; border: 2px solid var(--cor-razoavel); border-radius: 4px; background: black;"></div> <span>2 Cliques: Razoável</span></div>
-                        <div style="display: flex; align-items: center; gap: 12px;"><div style="width: 40px; height: 20px; border: 2px solid var(--cor-facil); border-radius: 4px; background: black;"></div> <span>3 Cliques: Domínio</span></div>
+                    <div class="study-actions-bar">
+                        <button id="flashcardBtn" class="btn-action btn-secondary-outline">Flashcards</button>
+                        <button id="btn-ir-simulado" class="btn-action btn-primary" onclick="location.href='face-diafragmatica-simulado.html'">
+                            <span>Simulado</span>
+                        </button>
                     </div>
                 </div>
                 
@@ -168,6 +175,6 @@
     <script src="../../assets/js/theme-toggle.js"></script>
     <script src="../../assets/js/tracker.js?v=2.2"></script>
     <script src="../../assets/js/auth.js?v=2.2"></script>
-    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.2" defer></script>
+    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.4" defer></script>
 </body>
 </html>

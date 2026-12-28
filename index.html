@@ -9,89 +9,123 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/theme.css?v=2.2">
-    <link rel="stylesheet" href="assets/css/main.css?v=2.2">
-    <link rel="stylesheet" href="assets/css/index.css?v=2.2">
+    <link rel="stylesheet" href="assets/css/theme.css?v=2.4">
+    <link rel="stylesheet" href="assets/css/main.css?v=2.4">
+    <link rel="stylesheet" href="assets/css/index.css?v=2.4">
 </head>
 <body>
 
     <header>
-        <h1>Janatomy</h1>
-        <button class="btn-theme" onclick="toggleTheme()" id="themeSwitcher">Alternar Tema</button>
+        <div class="header-left">
+            <a href="index.html" class="brand-logo" aria-label="Janatomy - Início">
+                <img src="assets/icones/silhueta.png" alt="Logo Janatomy">
+                <span>Janatomy</span>
+            </a>
+            <button class="btn-theme icon-only-btn" onclick="toggleTheme()" id="themeSwitcher" data-tooltip="Modos" title="Alternar Tema"></button>
+        </div>
     </header>
 
     <main>
         <section class="hero">
             <span class="hero-badge">Atlas de Anatomia Interativa</span>
             <h2>Explore a Anatomia na Prática</h2>
-            <p>Selecione um sistema orgânico para estudar peças anatômicas reais com marcações interativas, flashcards e simulados.</p>
+            <p>Estude peças anatômicas reais com marcações interativas, correlações clínicas, flashcards ativos e simulados cronometrados.</p>
+            <div class="hero-highlights">
+                <span class="hero-chip"><span class="hero-chip-dot"></span>Peças anatômicas reais</span>
+                <span class="hero-chip"><span class="hero-chip-dot"></span>Flashcards ativos</span>
+                <span class="hero-chip"><span class="hero-chip-dot"></span>Simulados cronometrados</span>
+            </div>
         </section>
 
-        <section class="grid">
-            <!-- Sistema Nervoso -->
-            <div class="card disabled">
-                <span class="status-pill status-soon">Em breve</span>
-                <div class="card-icon">
-                    <img src="assets/icones/nervoso.webp" alt="Sistema Nervoso">
-                </div>
-                <h3>Sistema Nervoso</h3>
-                <p>Estude o encéfalo, tronco encefálico e medula espinal em detalhe.</p>
-                <div class="cta">Indisponível</div>
+        <!-- Sistema em Destaque (Disponível agora) -->
+        <section class="featured-section" aria-label="Sistema disponível">
+            <div class="section-header">
+                <h3>Disponível agora</h3>
+                <span class="section-count">1 sistema ativo</span>
             </div>
 
-            <!-- Sistema Cardiovascular -->
-            <a href="paginas/sist_cardiovascular/menu-cardiovascular.html" class="card card-available">
-                <span class="status-pill status-live">Disponível</span>
-                <div class="card-icon">
+            <a href="paginas/sist_cardiovascular/menu-cardiovascular.html" class="card featured-system-card">
+                <div class="featured-icon">
                     <img src="assets/icones/coracao.webp" alt="Sistema Cardiovascular">
                 </div>
-                <h3>Cardiovascular</h3>
-                <p>Explore as faces do coração, vasos da base e circulação sistêmica.</p>
-                <div class="cta">Selecionar Sistema</div>
+                <div class="featured-body">
+                    <div class="featured-top-row">
+                        <span class="status-pill status-live"><span class="status-live-dot"></span>Disponível</span>
+                    </div>
+                    <h4>Sistema Cardiovascular</h4>
+                    <p>Explore as faces do coração, vasos da base, circulação sistêmica e correlações clínicas aplicadas.</p>
+                    <div class="featured-meta">
+                        <span class="meta-pill">Face Diafragmática</span>
+                        <span class="meta-pill">7 estruturas</span>
+                        <span class="meta-pill">Flashcards + Simulado</span>
+                    </div>
+                </div>
+                <div class="featured-cta">Começar a estudar &rarr;</div>
             </a>
+        </section>
 
-            <!-- Sistema Respiratório -->
-            <div class="card disabled">
-                <span class="status-pill status-soon">Em breve</span>
-                <div class="card-icon">
-                    <img src="assets/icones/pulmao.webp" alt="Sistema Respiratório">
-                </div>
-                <h3>Respiratório</h3>
-                <p>Analise a árvore brônquica, pulmões e mecânica respiratória.</p>
-                <div class="cta">Indisponível</div>
+        <!-- Próximos Sistemas -->
+        <section class="upcoming-section" aria-label="Próximos sistemas">
+            <div class="section-header">
+                <h3>Próximos sistemas</h3>
+                <span class="section-count">Em desenvolvimento</span>
             </div>
 
-            <!-- Sistema Digestório (Indisponível) -->
-            <div class="card disabled">
-                <span class="status-pill status-soon">Em breve</span>
-                <div class="card-icon">
-                    <img src="assets/icones/digestorio.webp" alt="Digestório">
+            <div class="upcoming-grid">
+                <div class="card upcoming-card disabled">
+                    <div class="upcoming-card-top">
+                        <div class="upcoming-icon">
+                            <img src="assets/icones/nervoso.webp" alt="Sistema Nervoso">
+                        </div>
+                        <span class="status-pill status-soon">Em breve</span>
+                    </div>
+                    <h4>Sistema Nervoso</h4>
+                    <p>Encéfalo, tronco encefálico e medula espinal em detalhe.</p>
                 </div>
-                <h3>Digestório</h3>
-                <p>Morfologia do trato gastrointestinal e órgãos anexos.</p>
-                <div class="cta">Indisponível</div>
-            </div>
 
-            <!-- Sistema Locomotor (Indisponível) -->
-            <div class="card disabled">
-                <span class="status-pill status-soon">Em breve</span>
-                <div class="card-icon">
-                    <img src="assets/icones/locomotor.webp" alt="Locomotor">
+                <div class="card upcoming-card disabled">
+                    <div class="upcoming-card-top">
+                        <div class="upcoming-icon">
+                            <img src="assets/icones/pulmao.webp" alt="Sistema Respiratório">
+                        </div>
+                        <span class="status-pill status-soon">Em breve</span>
+                    </div>
+                    <h4>Respiratório</h4>
+                    <p>Laringe, árvore brônquica, pulmões e mecânica respiratória.</p>
                 </div>
-                <h3>Locomotor</h3>
-                <p>Osteologia, miologia e artrologia detalhada.</p>
-                <div class="cta">Indisponível</div>
-            </div>
 
-            <!-- Sistema Geniturinário (Indisponível) -->
-            <div class="card disabled">
-                <span class="status-pill status-soon">Em breve</span>
-                <div class="card-icon">
-                    <img src="assets/icones/genitourinario.webp" alt="Geniturinário">
+                <div class="card upcoming-card disabled">
+                    <div class="upcoming-card-top">
+                        <div class="upcoming-icon">
+                            <img src="assets/icones/digestorio.webp" alt="Digestório">
+                        </div>
+                        <span class="status-pill status-soon">Em breve</span>
+                    </div>
+                    <h4>Digestório</h4>
+                    <p>Morfologia do trato gastrointestinal e órgãos anexos.</p>
                 </div>
-                <h3>Geniturinário</h3>
-                <p>Órgãos urinários e sistemas reprodutores.</p>
-                <div class="cta">Indisponível</div>
+
+                <div class="card upcoming-card disabled">
+                    <div class="upcoming-card-top">
+                        <div class="upcoming-icon">
+                            <img src="assets/icones/locomotor.webp" alt="Locomotor">
+                        </div>
+                        <span class="status-pill status-soon">Em breve</span>
+                    </div>
+                    <h4>Locomotor</h4>
+                    <p>Osteologia, miologia e artrologia detalhada.</p>
+                </div>
+
+                <div class="card upcoming-card disabled">
+                    <div class="upcoming-card-top">
+                        <div class="upcoming-icon">
+                            <img src="assets/icones/genitourinario.webp" alt="Geniturinário">
+                        </div>
+                        <span class="status-pill status-soon">Em breve</span>
+                    </div>
+                    <h4>Geniturinário</h4>
+                    <p>Órgãos urinários e sistemas reprodutores.</p>
+                </div>
             </div>
         </section>
     </main>
@@ -103,7 +137,7 @@
     <script src="assets/js/theme-toggle.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/supabase-config.js"></script>
-    <script src="assets/js/tracker.js"></script>
-    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/tracker.js?v=2.4"></script>
+    <script src="assets/js/auth.js?v=2.4"></script>
 </body>
 </html>

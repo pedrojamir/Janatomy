@@ -213,14 +213,14 @@ main {
 
 /* --- PAINEL LATERAL (O MENU) --- */
 .controls-section {
-    width: 380px;
+    width: 390px;
     background: var(--bg-card);
     border-radius: var(--radius);
     box-shadow: var(--shadow-premium);
     border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 28px;
+    padding: 20px 22px 18px;
     overflow-y: auto;
     z-index: 500; /* Garante que fique por cima de tudo no layout */
 }
@@ -228,44 +228,288 @@ main {
 .tabs-pills {
     display: flex;
     background: var(--bg-body);
-    padding: 5px;
-    border-radius: 14px;
-    margin-bottom: 24px;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 16px;
     border: 1px solid var(--border);
+    gap: 4px;
 }
 
 .tab-pill {
     flex: 1; border: none; background: none;
-    padding: 10px; border-radius: 10px;
+    padding: 9px 10px; border-radius: 9px;
     cursor: pointer; font-family: inherit;
-    font-weight: 700; font-size: 0.8rem;
+    font-weight: 700; font-size: 0.78rem;
     color: var(--text-muted); transition: 0.2s;
     text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
-.tab-pill.active { background: var(--bg-card); color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.tab-pill:hover { color: var(--text-main); }
+.tab-pill.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
 
 .tab-content { display: none; }
-.tab-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+.tab-content.active { display: block; animation: fadeIn 0.3s ease-out; }
 
-.checklist { list-style: none; padding: 0; margin: 0; }
-.checklist li { margin-bottom: 10px; }
-.checklist a {
-    display: block; padding: 14px 18px;
-    background: var(--bg-body); border-radius: 8px;
-    text-decoration: none; color: var(--text-main);
-    font-weight: 600; font-size: 0.9rem;
-    border: 1px solid transparent; transition: 0.2s;
+/* --- TOOLBAR COMPACTA DE ESTUDO (PROGRESSO + FONTE + AÇÕES) --- */
+.study-toolbar {
+    background: var(--bg-body);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
-.checklist a.active { background: var(--cor-dificil); color: white; }
+
+.study-toolbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.study-progress-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: 0.01em;
+}
+
+.font-pill-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 2px;
+    border-radius: 8px;
+}
+
+.font-pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.font-pill-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.study-progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.study-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent-gradient);
+    transition: width 0.3s ease;
+}
+
+.study-toolbar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.inline-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.legend-dot.dificil { background: var(--cor-dificil); }
+.legend-dot.razoavel { background: var(--cor-razoavel); }
+.legend-dot.facil { background: var(--cor-facil); }
+
+.quick-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick-action-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.quick-action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+/* --- CHECKLIST COM CORES REAIS DE DOMÍNIO --- */
+.checklist { list-style: none; padding: 0; margin: 0; }
+.checklist li { margin-bottom: 8px; }
+.checklist a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg-body);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.88rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.checklist a:hover {
+    border-color: rgba(var(--accent-rgb-val), 0.45);
+    transform: translateX(2px);
+}
+
+.checklist a.active::after {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+/* 1 Clique: Crítico (Vermelho) */
+.checklist a.active,
+.checklist a.active.dificil {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    border-left-color: var(--cor-dificil);
+    color: var(--text-main);
+}
+.checklist a.active::after,
+.checklist a.active.dificil::after {
+    content: 'Crítico';
+    background: var(--cor-dificil);
+    color: #FFFFFF;
+}
+
+/* 2 Cliques: Razoável (Amarelo/Âmbar) */
+.checklist a.active.razoavel {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    border-left-color: var(--cor-razoavel);
+    color: var(--text-main);
+}
+.checklist a.active.razoavel::after {
+    content: 'Razoável';
+    background: var(--cor-razoavel);
+    color: #0F172A;
+}
+
+/* 3 Cliques: Domínio (Verde) */
+.checklist a.active.facil {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.4);
+    border-left-color: var(--cor-facil);
+    color: var(--text-main);
+}
+.checklist a.active.facil::after {
+    content: 'Domínio';
+    background: var(--cor-facil);
+    color: #FFFFFF;
+}
+
+/* --- RODAPÉ FIXO DE AÇÕES (FLASHCARDS + SIMULADO LADO A LADO) --- */
+.study-actions-bar {
+    position: sticky;
+    bottom: -18px;
+    margin: 18px -22px -18px;
+    padding: 14px 22px 18px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--bg-card) 24%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    z-index: 20;
+}
+
+body.dark-mode .study-actions-bar,
+html.dark-mode .study-actions-bar {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0) 0%, var(--bg-card) 24%);
+}
+
+.study-actions-bar .btn-action {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 13px 12px;
+    font-size: 0.85rem;
+    min-height: 44px;
+}
 
 .btn-action {
-    width: 100%; padding: 16px; border: none;
-    border-radius: 8px; font-weight: 700;
+    width: 100%; padding: 14px 16px; border: none;
+    border-radius: 10px; font-weight: 700;
     cursor: pointer; transition: 0.2s;
     margin-top: 12px; font-family: inherit;
     display: flex; align-items: center; justify-content: center;
 }
-.btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 15px var(--accent-soft); }
+.btn-primary {
+    background: var(--accent-gradient);
+    color: white;
+    box-shadow: 0 6px 16px -4px var(--accent-soft);
+}
+.btn-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+.btn-secondary-outline {
+    background: var(--bg-body);
+    color: var(--accent);
+    border: 1.5px solid rgba(var(--accent-rgb-val), 0.45);
+}
+.btn-secondary-outline:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
 
 /* FLASHCARD INPUT */
 .flashcard-input {
@@ -332,7 +576,14 @@ main {
 
     .controls-section {
         width: 100%;
-        padding: 20px;
+        padding: 18px;
+    }
+
+    .study-actions-bar {
+        position: static;
+        margin: 16px 0 0;
+        padding: 0;
+        background: none !important;
     }
 
     header {
@@ -387,7 +638,7 @@ main {
     }
 
     .tabs-pills {
-        margin-bottom: 16px;
+        margin-bottom: 12px;
     }
 
     .tab-pill {
