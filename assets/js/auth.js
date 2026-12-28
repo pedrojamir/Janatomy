@@ -19,6 +19,273 @@ const Auth = (function() {
             .replace(/'/g, '&#39;');
     }
 
+    // ==========================================
+    // SISTEMA DE AVATARES ESQUELETO (ESTILO KHAN ACADEMY)
+    // ==========================================
+    const AVATAR_BGS = [
+        { id: 'teal',    label: 'Turquesa',  grad: 'linear-gradient(135deg, #20B2AA, #0F766E)' },
+        { id: 'crimson', label: 'Carmesim',  grad: 'linear-gradient(135deg, #FF5252, #B91C1C)' },
+        { id: 'indigo',  label: 'Índigo',    grad: 'linear-gradient(135deg, #6366F1, #3730A3)' },
+        { id: 'amber',   label: 'Dourado',   grad: 'linear-gradient(135deg, #F59E0B, #B45309)' },
+        { id: 'emerald', label: 'Esmeralda', grad: 'linear-gradient(135deg, #10B981, #047857)' },
+        { id: 'slate',   label: 'Noturno',   grad: 'linear-gradient(135deg, #475569, #0F172A)' }
+    ];
+
+    const SKELETON_AVATARS = [
+        {
+            id: 'calouro',
+            level: 1,
+            name: 'Ossinho Calouro',
+            minXp: 0,
+            unlockHint: 'Liberado no início'
+        },
+        {
+            id: 'estudante',
+            level: 2,
+            name: 'Esqueleto Estudante',
+            minXp: 200,
+            unlockHint: '200 XP'
+        },
+        {
+            id: 'jaleco',
+            level: 3,
+            name: 'Esqueleto Jaleco',
+            minXp: 600,
+            unlockHint: '600 XP'
+        },
+        {
+            id: 'cardio',
+            level: 4,
+            name: 'Esqueleto Cardio',
+            minXp: 1200,
+            unlockHint: '1.200 XP ou 100% Cardio'
+        },
+        {
+            id: 'cirurgiao',
+            level: 5,
+            name: 'Esqueleto Cirurgião',
+            minXp: 2200,
+            unlockHint: '2.200 XP'
+        },
+        {
+            id: 'mestre',
+            level: 6,
+            name: 'Mestre Anatomista',
+            minXp: 3500,
+            unlockHint: '3.500 XP'
+        }
+    ];
+
+    function getCareerXp(stats) {
+        if (!stats) return 0;
+        const simCorrect = stats.simulados?.totalCorrect || 0;
+        const flashCorrect = stats.flashcards?.totalCorrect || 0;
+        const timePts = Math.floor((stats.studyTimeSeconds || 0) / 30);
+        return Math.round((simCorrect * 100) + (flashCorrect * 15) + timePts);
+    }
+
+    function isAvatarUnlocked(avatar, xp, stats) {
+        if (xp >= avatar.minXp) return true;
+        if (avatar.id === 'cardio' && stats?.modules?.['sist_cardiovascular/face-diafragmatica']?.completed) {
+            return true;
+        }
+        return false;
+    }
+
+    function getHighestUnlockedAvatar(xp, stats) {
+        let best = SKELETON_AVATARS[0];
+        for (const av of SKELETON_AVATARS) {
+            if (isAvatarUnlocked(av, xp, stats)) best = av;
+        }
+        return best;
+    }
+
+    function getNextAvatarTier(xp, stats) {
+        for (const av of SKELETON_AVATARS) {
+            if (!isAvatarUnlocked(av, xp, stats)) return av;
+        }
+        return null;
+    }
+
+    function getAvatarStorageKey() {
+        const uid = currentUser?.id || 'guest';
+        return 'janatomy_avatar_' + uid;
+    }
+
+    function getUserAvatarPref(stats) {
+        const xp = getCareerXp(stats);
+        const highest = getHighestUnlockedAvatar(xp, stats);
+        let saved = null;
+        try {
+            const raw = localStorage.getItem(getAvatarStorageKey());
+            if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+
+        const metaId = currentUser?.user_metadata?.avatar_id;
+        const metaBg = currentUser?.user_metadata?.avatar_bg;
+        const chosenId = saved?.avatarId || metaId || highest.id;
+        const chosenBg = saved?.bgId || metaBg || (document.body?.classList.contains('dark-mode') ? 'crimson' : 'teal');
+
+        const avObj = SKELETON_AVATARS.find(a => a.id === chosenId);
+        const validAv = (avObj && isAvatarUnlocked(avObj, xp, stats)) ? avObj : highest;
+        const validBg = AVATAR_BGS.find(b => b.id === chosenBg) || AVATAR_BGS[0];
+        return { avatar: validAv, bg: validBg, xp, highest };
+    }
+
+    function renderSkeletonSvg(avatarId, size = 44) {
+        // Base do esqueleto anatômico estilizado (crânio + caixa torácica)
+        const baseSkullAndTorso = `
+            <g>
+                <!-- Pescoço / vértebras -->
+                <rect x="29" y="36" width="6" height="6" rx="2" fill="#E2E8F0"/>
+                <!-- Clavículas e costelas -->
+                <path d="M18 46 C22 41, 42 41, 46 46" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <path d="M21 51 C25 49, 39 49, 43 51" stroke="#E2E8F0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M23 56 C27 54.5, 37 54.5, 41 56" stroke="#CBD5E1" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                <rect x="30.5" y="42" width="3" height="16" rx="1.5" fill="#F8FAFC"/>
+                <!-- Crânio -->
+                <path d="M20 25 C20 15.5, 25.5 11, 32 11 C38.5 11, 44 15.5, 44 25 C44 29.5, 41.5 32.5, 39 33.8 L39 37.5 C39 39, 37.5 40, 36 40 L28 40 C26.5 40, 25 39, 25 37.5 L25 33.8 C22.5 32.5, 20 29.5, 20 25 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+                <!-- Órbitas oculares -->
+                <ellipse cx="27" cy="25.5" rx="3.4" ry="3.8" fill="#0F172A"/>
+                <ellipse cx="37" cy="25.5" rx="3.4" ry="3.8" fill="#0F172A"/>
+                <circle cx="28" cy="24.2" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+                <circle cx="38" cy="24.2" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+                <!-- Cavidade nasal -->
+                <path d="M32 28.5 L30.3 32 L33.7 32 Z" fill="#1E293B"/>
+                <!-- Dentes -->
+                <line x1="28.5" y1="35.5" x2="28.5" y2="39.5" stroke="#94A3B8" stroke-width="1.2"/>
+                <line x1="32" y1="35.5" x2="32" y2="39.5" stroke="#94A3B8" stroke-width="1.2"/>
+                <line x1="35.5" y1="35.5" x2="35.5" y2="39.5" stroke="#94A3B8" stroke-width="1.2"/>
+            </g>
+        `;
+
+        let accessory = '';
+        if (avatarId === 'estudante') {
+            accessory = `
+                <!-- Óculos de estudante -->
+                <circle cx="27" cy="25.5" r="5" fill="rgba(56,189,248,0.18)" stroke="#38BDF8" stroke-width="1.8"/>
+                <circle cx="37" cy="25.5" r="5" fill="rgba(56,189,248,0.18)" stroke="#38BDF8" stroke-width="1.8"/>
+                <line x1="32" y1="25.5" x2="32" y2="25.5" stroke="#38BDF8" stroke-width="1.8"/>
+                <path d="M31.6 25.5 L32.4 25.5" stroke="#38BDF8" stroke-width="1.8"/>
+                <!-- Chapéu de estudante / livro -->
+                <path d="M18 14 L32 8 L46 14 L32 19 Z" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+                <line x1="43" y1="15" x2="43" y2="21" stroke="#FACC15" stroke-width="1.5"/>
+                <circle cx="43" cy="21.5" r="1.6" fill="#FACC15"/>
+            `;
+        } else if (avatarId === 'jaleco') {
+            accessory = `
+                <!-- Jaleco branco + estetoscópio -->
+                <path d="M14 62 L18 44 L27 42 L32 52 L37 42 L46 44 L50 62 Z" fill="#F8FAFC" opacity="0.95"/>
+                <path d="M27 42 L32 52 L37 42" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+                <path d="M24 41 C22 50, 27 54, 32 54 C37 54, 42 50, 40 41" fill="none" stroke="#0EA5E9" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="39" cy="53" r="3.2" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.2"/>
+            `;
+        } else if (avatarId === 'cardio') {
+            accessory = `
+                <!-- Coração anatômico brilhante no tórax + estetoscópio dourado -->
+                <path d="M24 41 C22 49, 27 53, 32 53 C37 53, 42 49, 40 41" fill="none" stroke="#FACC15" stroke-width="2" stroke-linecap="round"/>
+                <path d="M33 47 C33 44.5, 36.5 43.5, 38 45.8 C39.5 43.5, 43 44.5, 43 47 C43 50.5, 38 54, 38 54 C38 54, 33 50.5, 33 47 Z" fill="#FF3B5C" stroke="#FFFFFF" stroke-width="1"/>
+                <path d="M16 14 L21 14 L23 10 L26 17 L28 14 L32 14" fill="none" stroke="#FCA5A5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            `;
+        } else if (avatarId === 'cirurgiao') {
+            accessory = `
+                <!-- Gorro cirúrgico + foco frontal -->
+                <path d="M19 20 C19 11, 25 8, 32 8 C39 8, 45 11, 45 20 Z" fill="#0284C7" stroke="#BAE6FD" stroke-width="1.2"/>
+                <circle cx="32" cy="14.5" r="3.2" fill="#F8FAFC" stroke="#38BDF8" stroke-width="1.5"/>
+                <circle cx="32" cy="14.5" r="1.4" fill="#FACC15"/>
+                <!-- Máscara cirúrgica -->
+                <rect x="22.5" y="30" width="19" height="9.5" rx="3.5" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.2"/>
+                <line x1="25" y1="33.5" x2="39" y2="33.5" stroke="#BAE6FD" stroke-width="1"/>
+                <line x1="25" y1="36.5" x2="39" y2="36.5" stroke="#BAE6FD" stroke-width="1"/>
+            `;
+        } else if (avatarId === 'mestre') {
+            accessory = `
+                <!-- Aura + Coroa Dourada de Mestre Anatomista -->
+                <circle cx="32" cy="32" r="29" fill="none" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.75"/>
+                <path d="M21 14 L23 6 L28 11 L32 4 L36 11 L41 6 L43 14 Z" fill="#FACC15" stroke="#FEF08A" stroke-width="1.1" stroke-linejoin="round"/>
+                <circle cx="32" cy="11.2" r="1.5" fill="#EF4444"/>
+                <!-- Medalhão dourado -->
+                <circle cx="32" cy="51" r="4" fill="#F59E0B" stroke="#FEF08A" stroke-width="1.3"/>
+                <path d="M30.5 51 L31.6 52.2 L33.8 49.8" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+            `;
+        }
+
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${baseSkullAndTorso}${accessory}</svg>`;
+    }
+
+    function getTimeUntilWeekReset() {
+        const now = new Date();
+        const day = now.getUTCDay(); // 0 = Sun, 1 = Mon ...
+        const daysToNextMon = day === 0 ? 1 : (8 - day);
+        const nextMon = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysToNextMon, 0, 0, 0));
+        const diffMs = Math.max(0, nextMon - now);
+        const days = Math.floor(diffMs / 86400000);
+        const hours = Math.floor((diffMs % 86400000) / 3600000);
+        if (days > 0) return `${days}d ${hours}h`;
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+        return `${hours}h ${mins}m`;
+    }
+
+    function getFaceDiafragmaticaUrl() {
+        const path = window.location.pathname;
+        if (path.includes('/paginas/sist_cardiovascular/')) return 'face-diafragmatica.html';
+        if (path.includes('/paginas/')) return 'sist_cardiovascular/face-diafragmatica.html';
+        return 'paginas/sist_cardiovascular/face-diafragmatica.html';
+    }
+
+    let isAvatarPickerOpen = false;
+
+    function toggleAvatarPicker() {
+        isAvatarPickerOpen = !isAvatarPickerOpen;
+        renderDashboardContent();
+    }
+
+    async function saveAvatarChoice(avatarId, bgId) {
+        const stats = (typeof Tracker !== 'undefined') ? Tracker.getStats() : null;
+        const currentPref = getUserAvatarPref(stats);
+        const nextAvatarId = avatarId || currentPref.avatar.id;
+        const nextBgId = bgId || currentPref.bg.id;
+
+        const targetAv = SKELETON_AVATARS.find(a => a.id === nextAvatarId);
+        if (!targetAv || !isAvatarUnlocked(targetAv, currentPref.xp, stats)) {
+            showToast(`Desbloqueie "${targetAv ? targetAv.name : 'este avatar'}" ao atingir ${targetAv ? targetAv.unlockHint : ''}!`, 'warning');
+            return;
+        }
+
+        try {
+            localStorage.setItem(getAvatarStorageKey(), JSON.stringify({ avatarId: nextAvatarId, bgId: nextBgId }));
+        } catch (e) {}
+
+        if (currentUser) {
+            currentUser.user_metadata = {
+                ...(currentUser.user_metadata || {}),
+                avatar_id: nextAvatarId,
+                avatar_bg: nextBgId
+            };
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+        }
+
+        renderHeaderUserUI();
+        renderDashboardContent();
+        showToast(`Avatar atualizado: ${targetAv.name}!`, 'success');
+
+        if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
+            try {
+                await supabaseClient.auth.updateUser({
+                    data: { avatar_id: nextAvatarId, avatar_bg: nextBgId }
+                });
+            } catch (err) {}
+        }
+    }
+
+    function selectAvatar(avatarId) {
+        saveAvatarChoice(avatarId, null);
+    }
+
+    function selectAvatarBg(bgId) {
+        saveAvatarChoice(null, bgId);
+    }
+
     // Atualizar o timestamp de atividade do aluno no LocalStorage
     function trackUserActivity() {
         const now = Date.now();
@@ -101,8 +368,8 @@ const Auth = (function() {
             const isNested = path.includes('/paginas/sist_');
             const isSubfolder = path.includes('/paginas/');
             link.href = isNested
-                ? '../../assets/css/auth-dashboard.css?v=2.2'
-                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=2.2' : 'assets/css/auth-dashboard.css?v=2.2');
+                ? '../../assets/css/auth-dashboard.css?v=2.5'
+                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=2.5' : 'assets/css/auth-dashboard.css?v=2.5');
             document.head.appendChild(link);
         }
     }
@@ -288,19 +555,20 @@ const Auth = (function() {
         if (isLoggedIn()) {
             const userName = currentUser.user_metadata?.full_name || currentUser.name || currentUser.email?.split('@')[0] || 'Aluno';
             const userMatricula = currentUser.user_metadata?.matricula || currentUser.matricula || '';
-            const initial = userName.charAt(0).toUpperCase();
+            const stats = (typeof Tracker !== 'undefined') ? Tracker.getStats() : null;
+            const avatarPref = getUserAvatarPref(stats);
 
             const dashBtn = document.createElement('button');
             dashBtn.className = 'btn-auth btn-desempenho';
-            dashBtn.title = 'Clique para ver seu desempenho e estatísticas';
+            dashBtn.title = 'Clique para ver seu desempenho, avatar e ranking';
             dashBtn.innerHTML = `
-                <div class="user-avatar-badge">
-                    <span class="user-avatar-initial">${initial}</span>
+                <div class="user-avatar-badge skeleton-avatar-badge" style="background: ${avatarPref.bg.grad};">
+                    ${renderSkeletonSvg(avatarPref.avatar.id, 30)}
                     <span class="status-dot"></span>
                 </div>
                 <div class="user-info-text">
-                    <span class="user-name-title">${userName}</span>
-                    <span class="user-mat-pill">Mat: ${userMatricula || 'Aluno'}</span>
+                    <span class="user-name-title">${escapeHtml(userName)}</span>
+                    <span class="user-mat-pill">Nv.${avatarPref.avatar.level} • ${escapeHtml(userMatricula || 'Aluno')}</span>
                 </div>
             `;
             dashBtn.onclick = openDashboardModal;
@@ -722,7 +990,7 @@ const Auth = (function() {
             try {
                 const { data, error } = await supabaseClient
                     .from('user_stats')
-                    .select('user_id, name, matricula, weekly_week_id, weekly_simulados_correct, weekly_simulados_wrong, weekly_simulados_total_done, weekly_simulados_total_time_seconds, weekly_flashcards_correct, weekly_flashcards_wrong')
+                    .select('user_id, name, matricula, study_time_seconds, simulados_correct, flashcards_correct, weekly_week_id, weekly_simulados_correct, weekly_simulados_wrong, weekly_simulados_total_done, weekly_simulados_total_time_seconds, weekly_flashcards_correct, weekly_flashcards_wrong')
                     .limit(50);
                 
                 if (data && !error) {
@@ -748,6 +1016,9 @@ const Auth = (function() {
                     email: currentUser.email,
                     name: currentName,
                     matricula: currentMat,
+                    study_time_seconds: userStats?.studyTimeSeconds || 0,
+                    simulados_correct: userStats?.simulados?.totalCorrect || 0,
+                    flashcards_correct: userStats?.flashcards?.totalCorrect || 0,
                     weekly_simulados_correct: userStats?.weekly?.simuladosCorrect || 0,
                     weekly_flashcards_correct: userStats?.weekly?.flashcardsCorrect || 0,
                     weekly_simulados_total_done: userStats?.weekly?.simuladosTotalDone || 0,
@@ -757,19 +1028,13 @@ const Auth = (function() {
             }
         }
 
-        // Se não houver dados do banco e nenhum usuário logado, exibir estrutura base
-        if (leaderboardData.length === 0) {
-            leaderboardData = [
-                { name: 'Aluno Exemplo', matricula: '552588', weekly_simulados_correct: 0, weekly_flashcards_correct: 0, weekly_week_id: currentWeekId }
-            ];
-        }
+        const myAvatarPref = getUserAvatarPref(userStats);
 
-        // Calcular Pontos XP Semanais (zerados a cada nova semana)
+        // Calcular Pontos XP Semanais e Avatar Esqueleto de cada estudante
         leaderboardData.forEach(item => {
             let rawName = item.name || item.email || 'Aluno';
             let rawMat = item.matricula || '';
 
-            // Limpar formatação do nome se tiver matricula embutida
             if (rawName.includes(' (')) {
                 const parts = rawName.split(' (');
                 rawName = parts[0];
@@ -779,8 +1044,8 @@ const Auth = (function() {
             item.displayMat = rawMat;
 
             const isMe = (item.user_id === currentUser?.id || (currentUser && item.email && item.email.toLowerCase() === currentUser.email.toLowerCase()));
+            item.isMe = isMe;
             
-            // Zerar pontuação se os dados pertencerem a uma semana anterior
             const isCurrentWeek = item.weekly_week_id === currentWeekId || !item.weekly_week_id;
             
             let simAcc = isCurrentWeek ? (item.weekly_simulados_correct || item.simulados_correct || 0) : 0;
@@ -799,16 +1064,13 @@ const Auth = (function() {
                     : (userStats.simulados?.totalTimeSeconds || 0);
             }
             
-            // Se houver simulados/acertos mas o tempo total estiver zerado (dados legados), estimar 8.5s por questão
             if ((simDone > 0 || simAcc > 0) && totalSimTime <= 0) {
                 totalSimTime = Math.max(1, (simDone || Math.ceil(simAcc / 7)) * 7 * 8.5);
             }
 
-            // Tempo médio por questão no simulado (em segundos)
             const questionsDoneCount = Math.max(1, (simDone > 0 ? simDone : Math.ceil(simAcc / 7)) * 7);
             const avgSecPerQ = (simDone > 0 || simAcc > 0) ? (totalSimTime / questionsDoneCount) : 0;
             
-            // Bônus de Agilidade Semanal
             const speedBonusPerQ = (simDone > 0 && avgSecPerQ > 0) ? Math.max(0, Math.round((20 - Math.min(20, avgSecPerQ)) * 8)) : 0;
             const totalSpeedBonus = simAcc > 0 ? (simAcc * speedBonusPerQ) : 0;
 
@@ -816,113 +1078,141 @@ const Auth = (function() {
             item.weeklySimAcc = simAcc;
             item.weeklyFlashAcc = flashAcc;
             item.xpScore = Math.round((simAcc * 100) + (flashAcc * 15) + totalSpeedBonus);
+
+            // Avatar Esqueleto (do perfil se for o próprio aluno, ou evoluído pelo XP acumulado)
+            if (isMe) {
+                item.avatarId = myAvatarPref.avatar.id;
+                item.avatarBg = myAvatarPref.bg.grad;
+                item.avatarLevel = myAvatarPref.avatar.level;
+            } else {
+                const estCareerXp = Math.max(
+                    item.xpScore,
+                    Math.round(((item.simulados_correct || 0) * 100) + ((item.flashcards_correct || 0) * 15) + Math.floor((item.study_time_seconds || 0) / 30))
+                );
+                const tier = getHighestUnlockedAvatar(estCareerXp, null);
+                item.avatarId = tier.id;
+                item.avatarLevel = tier.level;
+                const hash = (item.displayName || 'A').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+                item.avatarBg = AVATAR_BGS[hash % AVATAR_BGS.length].grad;
+            }
         });
 
         // Ordenar por Pontos XP Semanal decrescente
         leaderboardData.sort((a, b) => b.xpScore - a.xpScore);
 
-        const currentUserId = currentUser?.id;
-
-        // PÓDIO DE 3 LUGARES (1º, 2º e 3º)
+        // PÓDIO DE 3 LUGARES (1º, 2º e 3º) COM AVATARES ESQUELETO
         const top1 = leaderboardData[0];
         const top2 = leaderboardData[1];
         const top3 = leaderboardData[2];
 
-        let podiumHtml = `
+        function renderPodiumSlot(student, rankNum, rankClass, colorHex, fontSize) {
+            if (student) {
+                const svgSize = rankNum === 1 ? 52 : 44;
+                return `
+                    <div class="podium-card ${rankClass}">
+                        <div class="podium-crown" style="font-weight:900; color:${colorHex}; font-size:${fontSize};">${rankNum}º</div>
+                        <div class="podium-avatar skeleton-podium-avatar" style="background: ${student.avatarBg};">
+                            ${renderSkeletonSvg(student.avatarId, svgSize)}
+                        </div>
+                        <div class="podium-name">${escapeHtml(student.displayName.split(' ')[0])}</div>
+                        <div class="podium-mat">Nv.${student.avatarLevel} • ${escapeHtml(student.displayMat || 'Aluno')}</div>
+                        <div class="podium-score-pill">${student.xpScore.toLocaleString('pt-BR')} XP</div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="podium-card ${rankClass}" style="opacity: 0.42;">
+                    <div class="podium-crown" style="font-weight:900; color:${colorHex}; font-size:${fontSize};">${rankNum}º</div>
+                    <div class="podium-avatar skeleton-podium-avatar" style="background: var(--bg-secondary);">
+                        ${renderSkeletonSvg('calouro', 38)}
+                    </div>
+                    <div class="podium-name">Vaga ${rankNum}º</div>
+                    <div class="podium-score-pill">0 XP</div>
+                </div>
+            `;
+        }
+
+        const podiumHtml = `
             <div class="ranking-podium-wrapper">
-                ${top2 ? `
-                    <div class="podium-card rank-2">
-                        <div class="podium-crown" style="font-weight:900; color:#94A3B8; font-size:1.1rem;">2º</div>
-                        <div class="podium-avatar">${escapeHtml((top2.displayName || 'A').charAt(0).toUpperCase())}</div>
-                        <div class="podium-name">${escapeHtml(top2.displayName.split(' ')[0])}</div>
-                        <div class="podium-mat">Mat: ${escapeHtml(top2.displayMat || 'Aluno')}</div>
-                        <div class="podium-score-pill">${top2.xpScore} XP</div>
-                    </div>
-                ` : `
-                    <div class="podium-card rank-2" style="opacity: 0.4;">
-                        <div class="podium-crown" style="font-weight:900; color:#94A3B8; font-size:1.1rem;">2º</div>
-                        <div class="podium-avatar">-</div>
-                        <div class="podium-name">Vaga 2º</div>
-                        <div class="podium-score-pill">0 XP</div>
-                    </div>
-                `}
-                ${top1 ? `
-                    <div class="podium-card rank-1">
-                        <div class="podium-crown" style="font-weight:900; color:#F59E0B; font-size:1.3rem;">1º</div>
-                        <div class="podium-avatar">${escapeHtml((top1.displayName || 'A').charAt(0).toUpperCase())}</div>
-                        <div class="podium-name">${escapeHtml(top1.displayName.split(' ')[0])}</div>
-                        <div class="podium-mat">Mat: ${escapeHtml(top1.displayMat || 'Aluno')}</div>
-                        <div class="podium-score-pill">${top1.xpScore} XP</div>
-                    </div>
-                ` : `
-                    <div class="podium-card rank-1" style="opacity: 0.4;">
-                        <div class="podium-crown" style="font-weight:900; color:#F59E0B; font-size:1.3rem;">1º</div>
-                        <div class="podium-avatar">-</div>
-                        <div class="podium-name">Vaga 1º</div>
-                        <div class="podium-score-pill">0 XP</div>
-                    </div>
-                `}
-                ${top3 ? `
-                    <div class="podium-card rank-3">
-                        <div class="podium-crown" style="font-weight:900; color:#B45309; font-size:1.1rem;">3º</div>
-                        <div class="podium-avatar">${escapeHtml((top3.displayName || 'A').charAt(0).toUpperCase())}</div>
-                        <div class="podium-name">${escapeHtml(top3.displayName.split(' ')[0])}</div>
-                        <div class="podium-mat">Mat: ${escapeHtml(top3.displayMat || 'Aluno')}</div>
-                        <div class="podium-score-pill">${top3.xpScore} XP</div>
-                    </div>
-                ` : `
-                    <div class="podium-card rank-3" style="opacity: 0.4;">
-                        <div class="podium-crown" style="font-weight:900; color:#B45309; font-size:1.1rem;">3º</div>
-                        <div class="podium-avatar">-</div>
-                        <div class="podium-name">Vaga 3º</div>
-                        <div class="podium-score-pill">0 XP</div>
-                    </div>
-                `}
+                ${renderPodiumSlot(top2, 2, 'rank-2', '#94A3B8', '1.1rem')}
+                ${renderPodiumSlot(top1, 1, 'rank-1', '#F59E0B', '1.3rem')}
+                ${renderPodiumSlot(top3, 3, 'rank-3', '#D97706', '1.1rem')}
             </div>
         `;
 
-        // TABELA DE 10 POSIÇÕES (TOP 10 DA SALA)
+        // TABELA TOP 10 (somente participantes reais, sem linhas vazias)
+        const top10 = leaderboardData.slice(0, 10);
         let tableRowsHtml = '';
-        const maxTableRows = 10;
-        
-        for (let idx = 0; idx < maxTableRows; idx++) {
-            const st = leaderboardData[idx];
-            if (st) {
-                const isMe = (st.user_id === currentUserId || (currentUser && st.email && st.email.toLowerCase() === currentUser.email.toLowerCase()));
-                const rankClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
 
+        if (top10.length === 0) {
+            tableRowsHtml = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                        Nenhum resultado registrado nesta semana ainda. Faça um simulado para inaugurar o placar!
+                    </td>
+                </tr>
+            `;
+        } else {
+            top10.forEach((st, idx) => {
+                const rankClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
                 tableRowsHtml += `
-                    <tr class="${isMe ? 'current-user-row' : ''}">
+                    <tr class="${st.isMe ? 'current-user-row' : ''}">
                         <td><span class="rank-badge ${rankClass}">#${idx + 1}</span></td>
-                        <td><strong>${escapeHtml(st.displayName)}</strong> ${st.displayMat ? `<br><small style="color: var(--text-muted); font-size:0.75rem;">Mat: ${escapeHtml(st.displayMat)}</small>` : ''} ${isMe ? ' <span style="font-size:0.75rem; background: #F59E0B; color: white; padding: 2px 6px; border-radius: 8px;">Você</span>' : ''}</td>
-                        <td><span style="color: #F59E0B; font-weight:800;">${st.avgSecPerQ !== '-' ? `${st.avgSecPerQ}s / quest.` : '-'}</span></td>
-                        <td><span style="color: #10B981; font-weight:800;">${st.weeklySimAcc || 0} acertos</span></td>
-                        <td><span style="color: #38BDF8; font-weight:800;">${st.weeklyFlashAcc || 0} acertos</span></td>
-                        <td><strong style="color: var(--accent); font-size:0.95rem;">${st.xpScore} XP</strong></td>
+                        <td>
+                            <div class="ranking-student-cell">
+                                <span class="ranking-mini-avatar" style="background: ${st.avatarBg};">
+                                    ${renderSkeletonSvg(st.avatarId, 28)}
+                                </span>
+                                <div>
+                                    <strong>${escapeHtml(st.displayName)}</strong>
+                                    ${st.isMe ? ' <span class="ranking-you-pill">Você</span>' : ''}
+                                    <br><small style="color: var(--text-muted); font-size:0.73rem;">Nv.${st.avatarLevel}${st.displayMat ? ` • Mat: ${escapeHtml(st.displayMat)}` : ''}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="color: #F59E0B; font-weight:800;">${st.avgSecPerQ !== '-' ? `${st.avgSecPerQ}s / q.` : '-'}</span></td>
+                        <td><span style="color: #10B981; font-weight:800;">${st.weeklySimAcc || 0}</span></td>
+                        <td><span style="color: #38BDF8; font-weight:800;">${st.weeklyFlashAcc || 0}</span></td>
+                        <td><strong style="color: var(--accent); font-size:0.92rem;">${st.xpScore.toLocaleString('pt-BR')} XP</strong></td>
                     </tr>
                 `;
-            } else {
-                // Linha de vaga disponível para completar exatamente 10 posições
-                tableRowsHtml += `
-                    <tr style="opacity: 0.45;">
-                        <td><span class="rank-badge">#${idx + 1}</span></td>
-                        <td><span style="color: var(--text-muted); font-style: italic;">Posição disponível</span></td>
-                        <td>-</td>
-                        <td>-</td>
-                        <td>-</td>
-                        <td><strong style="color: var(--text-muted);">0 XP</strong></td>
-                    </tr>
-                `;
-            }
+            });
         }
+
+        // Faixa fixa "Sua Posição" se o aluno estiver fora do Top 10
+        let outsideTop10Html = '';
+        const myIndex = leaderboardData.findIndex(item => item.isMe);
+        if (myIndex >= 10) {
+            const me = leaderboardData[myIndex];
+            const tenthXp = leaderboardData[9]?.xpScore || 0;
+            const xpToTop10 = Math.max(1, (tenthXp - me.xpScore) + 1);
+            outsideTop10Html = `
+                <div class="my-rank-banner">
+                    <div class="my-rank-left">
+                        <span class="rank-badge">#${myIndex + 1}</span>
+                        <span class="ranking-mini-avatar" style="background: ${me.avatarBg};">
+                            ${renderSkeletonSvg(me.avatarId, 28)}
+                        </span>
+                        <div>
+                            <strong>Sua posição atual</strong>
+                            <small>Faltam ${xpToTop10.toLocaleString('pt-BR')} XP para entrar no Top 10</small>
+                        </div>
+                    </div>
+                    <strong style="color: var(--accent); font-size: 0.95rem;">${me.xpScore.toLocaleString('pt-BR')} XP</strong>
+                </div>
+            `;
+        }
+
+        const resetIn = getTimeUntilWeekReset();
 
         area.innerHTML = `
             <div class="dashboard-tabs-header">
                 <button class="dash-tab-btn" onclick="Auth.switchDashboardTab('desempenho')">Meu Desempenho</button>
                 <button class="dash-tab-btn active" onclick="Auth.switchDashboardTab('ranking')">Ranking Semanal</button>
             </div>
-            <div style="text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase;">
-                Placar Semanal • Zera todas as semanas
+            <div class="ranking-meta-bar">
+                <span class="ranking-xp-hint">Simulado: +100 XP/acerto + bônus de agilidade · Flashcard: +15 XP</span>
+                <span class="ranking-countdown-pill">Reinicia em ${resetIn}</span>
             </div>
             ${podiumHtml}
             <div class="ranking-table-container">
@@ -931,7 +1221,7 @@ const Auth = (function() {
                         <tr>
                             <th>Pos</th>
                             <th>Estudante</th>
-                            <th>Velocidade no Simulado</th>
+                            <th>Velocidade</th>
                             <th>Simulados</th>
                             <th>Flashcards</th>
                             <th>Pontos XP</th>
@@ -942,6 +1232,7 @@ const Auth = (function() {
                     </tbody>
                 </table>
             </div>
+            ${outsideTop10Html}
         `;
     }
 
@@ -975,10 +1266,115 @@ const Auth = (function() {
         const faceStatusText = isFace100 
             ? 'Concluído (100% Flashcards + 100% Simulado)' 
             : ((modFace?.bestFlashcardPct === 100) 
-                ? 'Flashcards 100% (Requer Simulado 100%)' 
+                ? 'Flashcards 100% (Falta Simulado 100%)' 
                 : ((modFace?.bestSimuladoPct === 100) 
-                    ? 'Simulado 100% (Requer Flashcards 100%)' 
+                    ? 'Simulado 100% (Falta Flashcards 100%)' 
                     : 'Em Progresso'));
+
+        // Avatar Esqueleto & Progresso de XP
+        const avatarPref = getUserAvatarPref(stats);
+        const careerXp = avatarPref.xp;
+        const nextTier = getNextAvatarTier(careerXp, stats);
+        const currentTierMin = avatarPref.highest.minXp;
+        let xpProgressPct = 100;
+        let xpProgressText = 'Nível máximo atingido!';
+        if (nextTier) {
+            const span = Math.max(1, nextTier.minXp - currentTierMin);
+            xpProgressPct = Math.max(4, Math.min(100, Math.round(((careerXp - currentTierMin) / span) * 100)));
+            const missing = Math.max(0, nextTier.minXp - careerXp);
+            xpProgressText = `${careerXp.toLocaleString('pt-BR')} / ${nextTier.minXp.toLocaleString('pt-BR')} XP • Faltam ${missing.toLocaleString('pt-BR')} XP para ${nextTier.name}`;
+        }
+
+        // Conquistas / Medalhas
+        const simQuestions = Math.max(1, (stats.simulados.totalDone || 0) * 7);
+        const avgSimSec = (stats.simulados.totalDone > 0 && stats.simulados.totalTimeSeconds > 0)
+            ? (stats.simulados.totalTimeSeconds / simQuestions)
+            : 0;
+
+        const badges = [
+            {
+                icon: '🩺',
+                title: 'Primeiro Simulado',
+                hint: 'Complete 1 simulado',
+                unlocked: (stats.simulados.totalDone || 0) >= 1
+            },
+            {
+                icon: '❤️',
+                title: 'Coração 100%',
+                hint: '100% na Face Diafragmática',
+                unlocked: Boolean(isFace100 || (modFace?.bestSimuladoPct === 100))
+            },
+            {
+                icon: '⚡',
+                title: 'Velocista',
+                hint: 'Média ≤ 6s por questão',
+                unlocked: avgSimSec > 0 && avgSimSec <= 6
+            },
+            {
+                icon: '🔥',
+                title: 'Dedicação',
+                hint: '30 min de estudo ativo',
+                unlocked: (stats.studyTimeSeconds || 0) >= 1800
+            }
+        ];
+
+        const badgesHtml = badges.map(b => `
+            <div class="achievement-pill ${b.unlocked ? 'unlocked' : 'locked'}" title="${escapeHtml(b.hint)}">
+                <span class="achievement-icon">${b.icon}</span>
+                <div class="achievement-copy">
+                    <span class="achievement-title">${escapeHtml(b.title)}</span>
+                    <span class="achievement-sub">${b.unlocked ? 'Desbloqueada' : escapeHtml(b.hint)}</span>
+                </div>
+            </div>
+        `).join('');
+
+        // Seletor de Avatar Esqueleto (estilo Khan Academy)
+        const avatarPickerHtml = isAvatarPickerOpen ? `
+            <div class="avatar-picker-panel">
+                <div class="avatar-picker-header">
+                    <div>
+                        <strong>Escolha seu Esqueleto</strong>
+                        <span>Evolua estudando para desbloquear novos acessórios anatômicos</span>
+                    </div>
+                    <button type="button" class="avatar-picker-close" onclick="Auth.toggleAvatarPicker()">Fechar</button>
+                </div>
+                <div class="avatar-grid">
+                    ${SKELETON_AVATARS.map(av => {
+                        const unlocked = isAvatarUnlocked(av, careerXp, stats);
+                        const selected = avatarPref.avatar.id === av.id;
+                        const missingXp = Math.max(0, av.minXp - careerXp);
+                        return `
+                            <button type="button"
+                                class="avatar-option ${selected ? 'selected' : ''} ${unlocked ? 'unlocked' : 'locked'}"
+                                onclick="Auth.selectAvatar('${av.id}')"
+                                title="${unlocked ? escapeHtml(av.name) : 'Bloqueado: ' + escapeHtml(av.unlockHint)}">
+                                <div class="avatar-option-circle" style="background: ${avatarPref.bg.grad};">
+                                    ${renderSkeletonSvg(av.id, 46)}
+                                    ${!unlocked ? '<span class="avatar-lock-badge">🔒</span>' : ''}
+                                    ${selected ? '<span class="avatar-check-badge">✓</span>' : ''}
+                                </div>
+                                <span class="avatar-option-name">${escapeHtml(av.name)}</span>
+                                <span class="avatar-option-req">${unlocked ? `Nv. ${av.level}` : `Faltam ${missingXp.toLocaleString('pt-BR')} XP`}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+                <div class="avatar-bg-picker">
+                    <span class="avatar-bg-label">Cor do emblema:</span>
+                    <div class="avatar-bg-swatches">
+                        ${AVATAR_BGS.map(bg => `
+                            <button type="button"
+                                class="avatar-bg-swatch ${avatarPref.bg.id === bg.id ? 'selected' : ''}"
+                                style="background: ${bg.grad};"
+                                title="${escapeHtml(bg.label)}"
+                                onclick="Auth.selectAvatarBg('${bg.id}')"></button>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        ` : '';
+
+        const studyFaceUrl = getFaceDiafragmaticaUrl();
 
         area.innerHTML = `
             <div class="dashboard-tabs-header">
@@ -986,27 +1382,62 @@ const Auth = (function() {
                 <button class="dash-tab-btn" onclick="Auth.switchDashboardTab('ranking')">Ranking Semanal</button>
             </div>
 
-            <div style="background: var(--bg-body); padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px;">
-                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Estudante</span>
-                <div style="font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 2px;">${userName}</div>
-                <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-top: 4px;">Matrícula: <strong>${userMatricula}</strong> | E-mail: ${currentUser?.email || 'N/A'}</div>
+            <!-- CARTÃO GAMIFICADO DO ESTUDANTE + AVATAR ESQUELETO -->
+            <div class="student-profile-card">
+                <button type="button" class="profile-avatar-trigger" onclick="Auth.toggleAvatarPicker()" title="Personalizar seu Esqueleto">
+                    <div class="profile-avatar-circle" style="background: ${avatarPref.bg.grad};">
+                        ${renderSkeletonSvg(avatarPref.avatar.id, 62)}
+                    </div>
+                    <span class="profile-avatar-edit">Trocar</span>
+                </button>
+                <div class="profile-main-info">
+                    <div class="profile-top-line">
+                        <span class="profile-level-pill">Nv. ${avatarPref.avatar.level} • ${escapeHtml(avatarPref.avatar.name)}</span>
+                        <span class="profile-mat-text">Mat: ${escapeHtml(userMatricula)}</span>
+                    </div>
+                    <div class="profile-user-name">${escapeHtml(userName)}</div>
+                    <div class="xp-bar-wrapper">
+                        <div class="xp-bar-track">
+                            <div class="xp-bar-fill" style="width: ${xpProgressPct}%;"></div>
+                        </div>
+                        <div class="xp-bar-caption">${escapeHtml(xpProgressText)}</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="dash-metrics-grid">
+            ${avatarPickerHtml}
+
+            <div class="dash-metrics-grid dash-metrics-4">
+                <div class="metric-box">
+                    <span class="metric-title">XP Total</span>
+                    <span class="metric-value">${careerXp.toLocaleString('pt-BR')}</span>
+                    <span class="metric-sub">Nível ${avatarPref.avatar.level} de ${SKELETON_AVATARS.length}</span>
+                </div>
                 <div class="metric-box">
                     <span class="metric-title">Tempo de Estudo</span>
                     <span class="metric-value">${Tracker.formatTime(stats.studyTimeSeconds)}</span>
-                    <span class="metric-sub">Tempo ativo no site</span>
+                    <span class="metric-sub">Tempo ativo</span>
                 </div>
                 <div class="metric-box">
                     <span class="metric-title">Flashcards</span>
-                    <span class="metric-value">${stats.flashcards.totalUsed} usos</span>
-                    <span class="metric-sub" style="color: ${flashPct >= 70 ? '#10B981' : 'var(--accent)'}">${flashPct}% de Acertos (${stats.flashcards.totalCorrect} certas)</span>
+                    <span class="metric-value">${flashPct}%</span>
+                    <span class="metric-sub" style="color: ${flashPct >= 70 ? '#10B981' : 'var(--accent)'}">${stats.flashcards.totalCorrect} acertos (${stats.flashcards.totalUsed} usos)</span>
                 </div>
                 <div class="metric-box">
                     <span class="metric-title">Simulados</span>
-                    <span class="metric-value">${stats.simulados.totalDone} feitos</span>
-                    <span class="metric-sub" style="color: ${simPct >= 70 ? '#10B981' : 'var(--accent)'}">${simPct}% Média (${stats.simulados.totalCorrect} acertos)</span>
+                    <span class="metric-value">${simPct}%</span>
+                    <span class="metric-sub" style="color: ${simPct >= 70 ? '#10B981' : 'var(--accent)'}">${stats.simulados.totalDone} feitos (${stats.simulados.totalCorrect} acertos)</span>
+                </div>
+            </div>
+
+            <!-- CONQUISTAS / MEDALHAS -->
+            <div class="achievements-section">
+                <div class="achievements-header">
+                    <h4>Conquistas</h4>
+                    <span>${badges.filter(b => b.unlocked).length} de ${badges.length} desbloqueadas</span>
+                </div>
+                <div class="achievements-grid">
+                    ${badgesHtml}
                 </div>
             </div>
 
@@ -1032,54 +1463,42 @@ const Auth = (function() {
                 </div>
             </div>
 
-            <h4 style="margin: 20px 0 10px; font-size: 1rem; color: var(--text-main);">Progresso do Sistema Cardiovascular (${completedModules} de ${totalModules} Módulos)</h4>
+            <h4 style="margin: 20px 0 10px; font-size: 0.95rem; color: var(--text-main);">Progresso do Sistema Cardiovascular (${completedModules} de ${totalModules} Módulos)</h4>
             <div class="progress-bar-container">
                 <div class="progress-bar-fill" style="width: ${systemProgressPct}%;"></div>
             </div>
 
             <div class="modules-list">
-                <div class="module-item-card">
+                <div class="module-item-card module-active-card">
                     <div class="module-info">
                         <span class="module-title">Face Diafragmática (Coração)</span>
                         <span class="module-status ${isFace100 ? 'done' : 'pending'}">
                             ${faceStatusText}
                         </span>
                     </div>
-                    <div style="text-align: right; min-width: 130px;">
-                        <div style="font-weight: 800; font-size: 0.8rem; color: ${modFace?.bestFlashcardPct === 100 ? '#10B981' : 'var(--accent)'};">
-                            Flashcards: ${modFace?.bestFlashcardPct || 0}%
+                    <div class="module-right-actions">
+                        <div class="module-scores">
+                            <div style="font-weight: 800; font-size: 0.78rem; color: ${modFace?.bestFlashcardPct === 100 ? '#10B981' : 'var(--accent)'};">
+                                Flashcards: ${modFace?.bestFlashcardPct || 0}%
+                            </div>
+                            <div style="font-weight: 800; font-size: 0.78rem; color: ${modFace?.bestSimuladoPct === 100 ? '#10B981' : 'var(--accent)'};">
+                                Simulado: ${modFace?.bestSimuladoPct || 0}%
+                            </div>
                         </div>
-                        <div style="font-weight: 800; font-size: 0.8rem; color: ${modFace?.bestSimuladoPct === 100 ? '#10B981' : 'var(--accent)'};">
-                            Simulado: ${modFace?.bestSimuladoPct || 0}%
-                        </div>
+                        <a href="${studyFaceUrl}" class="module-continue-btn" onclick="Auth.closeAllModals()">Estudar &rarr;</a>
                     </div>
                 </div>
-                <div class="module-item-card">
-                    <div class="module-info">
-                        <span class="module-title">Face Esternocostal</span>
-                        <span class="module-status pending">Módulo Em Breve</span>
-                    </div>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Pendente</span>
-                </div>
-                <div class="module-item-card">
-                    <div class="module-info">
-                        <span class="module-title">Artérias Coronárias</span>
-                        <span class="module-status pending">Módulo Em Breve</span>
-                    </div>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Pendente</span>
-                </div>
-                <div class="module-item-card">
-                    <div class="module-info">
-                        <span class="module-title">Morfologia Interna</span>
-                        <span class="module-status pending">Módulo Em Breve</span>
-                    </div>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Pendente</span>
+                <div class="upcoming-modules-bar">
+                    <span>Em breve:</span>
+                    <span class="upcoming-mod-chip">Face Esternocostal</span>
+                    <span class="upcoming-mod-chip">Artérias Coronárias</span>
+                    <span class="upcoming-mod-chip">Morfologia Interna</span>
                 </div>
             </div>
 
             <!-- BOTÃO SAIR DENTRO DO MODAL DE DESEMPENHO -->
-            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Sessão do Aluno Ativa</span>
+            <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Sessão ativa • ${escapeHtml(currentUser?.email || '')}</span>
                 <button id="btn-logout-action" class="auth-btn-submit" style="background: rgba(239, 68, 68, 0.12); color: #EF4444; border: 1.5px solid rgba(239, 68, 68, 0.3); width: auto; padding: 10px 22px; margin: 0; font-size: 0.85rem;" onclick="window.Auth ? window.Auth.logout() : null">Sair da Conta</button>
             </div>
         `;
@@ -1312,6 +1731,9 @@ const Auth = (function() {
         handleRegisterSubmit: handleRegisterSubmit,
         showToast: showToast,
         switchDashboardTab: switchDashboardTab,
+        toggleAvatarPicker: toggleAvatarPicker,
+        selectAvatar: selectAvatar,
+        selectAvatarBg: selectAvatarBg,
         logout: logout
     };
 })();

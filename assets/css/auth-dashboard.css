@@ -707,3 +707,587 @@ body.dark-mode .dash-tab-btn.active {
 .rank-badge.top-1 { background: #FEF3C7; color: #D97706; }
 .rank-badge.top-2 { background: #E2E8F0; color: #475569; }
 .rank-badge.top-3 { background: #FFEDD5; color: #C2410C; }
+
+/* ==========================================
+   AVATAR ESQUELETO, PERFIL GAMIFICADO, CONQUISTAS & RANKING
+   ========================================== */
+.skeleton-avatar-badge {
+    width: 36px;
+    height: 36px;
+    overflow: visible;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+
+.skeleton-avatar-badge svg {
+    display: block;
+}
+
+.student-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--bg-body, #F8FAFC);
+    border: 1px solid var(--border, #E2E8F0);
+    margin-bottom: 16px;
+}
+
+.profile-avatar-trigger {
+    position: relative;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.profile-avatar-circle {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    border: 3px solid var(--bg-card, #FFFFFF);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.profile-avatar-trigger:hover .profile-avatar-circle {
+    transform: scale(1.06);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+}
+
+.profile-avatar-edit {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent, #20B2AA);
+    background: var(--accent-soft, rgba(32, 178, 170, 0.14));
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.profile-main-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-top-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.profile-level-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent, #20B2AA);
+    background: var(--accent-soft, rgba(32, 178, 170, 0.14));
+    border: 1px solid rgba(var(--accent-rgb-val, 32, 178, 170), 0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.profile-mat-text {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted, #64748B);
+}
+
+.profile-user-name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main, #1E293B);
+    margin-bottom: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xp-bar-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.xp-bar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border, #E2E8F0);
+    overflow: hidden;
+}
+
+.xp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent-gradient, linear-gradient(135deg, #20B2AA, #17a2b8));
+    transition: width 0.4s ease;
+}
+
+.xp-bar-caption {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted, #64748B);
+}
+
+/* --- SELETOR DE AVATAR (ESTILO KHAN ACADEMY) --- */
+.avatar-picker-panel {
+    background: var(--bg-body, #F8FAFC);
+    border: 1.5px solid rgba(var(--accent-rgb-val, 32, 178, 170), 0.35);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    animation: fadeIn 0.25s ease;
+}
+
+.avatar-picker-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.avatar-picker-header strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.avatar-picker-header span {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.avatar-picker-close {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.avatar-picker-close:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.avatar-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.avatar-option.unlocked:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.avatar-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft, rgba(32, 178, 170, 0.12));
+    box-shadow: 0 6px 16px -6px rgba(var(--accent-rgb-val, 32, 178, 170), 0.45);
+}
+
+.avatar-option.locked {
+    opacity: 0.56;
+}
+
+.avatar-option-circle {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-lock-badge,
+.avatar-check-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 900;
+    border: 2px solid var(--bg-card);
+}
+
+.avatar-lock-badge {
+    background: #334155;
+    color: #FFFFFF;
+}
+
+.avatar-check-badge {
+    background: #10B981;
+    color: #FFFFFF;
+}
+
+.avatar-option-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.2;
+}
+
+.avatar-option-req {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.avatar-bg-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.avatar-bg-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.avatar-bg-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.avatar-bg-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.avatar-bg-swatch:hover {
+    transform: scale(1.12);
+}
+
+.avatar-bg-swatch.selected {
+    border-color: #FFFFFF;
+    box-shadow: 0 0 0 2.5px var(--accent);
+}
+
+/* --- 4 MÉTRICAS E CONQUISTAS --- */
+.dash-metrics-4 {
+    grid-template-columns: repeat(4, 1fr) !important;
+}
+
+.achievements-section {
+    background: var(--bg-body);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
+
+.achievements-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.achievements-header h4 {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+}
+
+.achievements-header span {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.achievement-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+.achievement-pill.unlocked {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.achievement-pill.locked {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+}
+
+.achievement-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.achievement-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.achievement-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.achievement-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.achievement-pill.unlocked .achievement-sub {
+    color: #10B981;
+}
+
+/* --- MÓDULO ACIONÁVEL E PRÓXIMOS --- */
+.module-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.module-scores {
+    text-align: right;
+}
+
+.module-continue-btn {
+    background: var(--accent-gradient);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 8px 14px;
+    border-radius: 9px;
+    white-space: nowrap;
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.module-continue-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.upcoming-modules-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--bg-body);
+    border: 1px dashed var(--border);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.upcoming-mod-chip {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+}
+
+/* --- RANKING COM ESQUELETOS, CONTADOR E SUA POSIÇÃO --- */
+.ranking-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg-body);
+    border: 1px solid var(--border);
+}
+
+.ranking-xp-hint {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.ranking-countdown-pill {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft, rgba(32, 178, 170, 0.14));
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.skeleton-podium-avatar {
+    width: 60px !important;
+    height: 60px !important;
+    border: 2.5px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.podium-card.rank-1 .skeleton-podium-avatar {
+    width: 68px !important;
+    height: 68px !important;
+    border-color: #FACC15;
+}
+
+.ranking-student-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ranking-mini-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+
+.ranking-you-pill {
+    font-size: 0.68rem;
+    background: #F59E0B;
+    color: #FFFFFF;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+    margin-left: 4px;
+}
+
+.my-rank-banner {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1.5px solid rgba(245, 158, 11, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.my-rank-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.my-rank-left strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--text-main);
+}
+
+.my-rank-left small {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+    .dash-metrics-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .achievements-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .avatar-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .student-profile-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-top-line {
+        justify-content: center;
+    }
+
+    .module-active-card {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .module-right-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .module-scores {
+        text-align: left;
+    }
+}
