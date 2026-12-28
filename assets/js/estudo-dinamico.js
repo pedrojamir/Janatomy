@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Configurar títulos e botões
         document.title = `${CONFIG.systemTitle} - ${CONFIG.viewTitle}`;
-        pageTitle.textContent = `Monitoria: ${CONFIG.viewTitle}`;
+        pageTitle.textContent = CONFIG.viewTitle;
         backBtn.href = CONFIG.backUrl;
 
         // Configurar redirecionamento de simulado
