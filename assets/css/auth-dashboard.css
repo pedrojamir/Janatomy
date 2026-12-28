@@ -1072,8 +1072,13 @@ body.dark-mode .dash-tab-btn.active {
 }
 
 .achievement-pill.locked {
-    opacity: 0.55;
-    filter: grayscale(0.6);
+    opacity: 0.82;
+    border-style: dashed;
+    background: var(--bg-card);
+}
+
+.achievement-pill.locked .achievement-icon {
+    opacity: 0.65;
 }
 
 .achievement-icon {

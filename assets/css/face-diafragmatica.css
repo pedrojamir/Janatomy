@@ -1037,6 +1037,10 @@ html.dark-mode .btn-hint {
         max-height: 36vh;
     }
 
+    body.tour-mobile-active {
+        padding-bottom: 260px;
+    }
+
     /* Tour em formato Bottom Sheet compacto: nunca tampa a peça nem sai cortado da tela */
     .tour-popover {
         position: fixed !important;
@@ -1047,11 +1051,12 @@ html.dark-mode .btn-hint {
         width: auto !important;
         max-width: none !important;
         padding: 14px 16px !important;
-        border-radius: 16px !important;
+        border-radius: 18px !important;
         transform: translateY(18px) !important;
-        max-height: 44vh;
+        max-height: 42vh;
         overflow-y: auto;
         z-index: 10005 !important;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
     }
 
     .tour-popover.active {
@@ -1059,7 +1064,7 @@ html.dark-mode .btn-hint {
     }
 
     .tour-popover h4 {
-        font-size: 1rem !important;
+        font-size: 0.98rem !important;
         margin-bottom: 6px !important;
     }
 

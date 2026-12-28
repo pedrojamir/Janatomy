@@ -773,7 +773,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 activeTourTimeout = setTimeout(() => {
                     glideCursorTo(`.flashcard-input[data-marker-id="${firstInput.dataset.markerId}"]`, (el) => {
                         virtualCursor.classList.add('clicking');
-                        el.focus();
+                        if (window.innerWidth > 768) el.focus();
                         
                         activeTourTimeout = setTimeout(() => {
                             virtualCursor.classList.remove('clicking');
@@ -794,7 +794,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                         activeTourTimeout = setTimeout(() => {
                                             glideCursorTo(`.flashcard-input[data-marker-id="${secondInput.dataset.markerId}"]`, (el2) => {
                                                 virtualCursor.classList.add('clicking');
-                                                el2.focus();
+                                                if (window.innerWidth > 768) el2.focus();
                                                 activeTourTimeout = setTimeout(() => {
                                                     virtualCursor.classList.remove('clicking');
                                                     const correctText = el2.dataset.correctAnswer;
@@ -821,7 +821,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             title: "Validar Respostas",
-            text: "Após preencher os campos, clique em **Validar Respostas** para conferir seu desempenho: acertos ficarão verdes e erros ficarão vermelhos.",
+            text: "Após preencher os campos, toque em <strong>Validar Respostas</strong> para conferir seu desempenho: acertos ficarão verdes e erros ficarão vermelhos.",
             target: "#checkBtn",
             placement: "left",
             action: () => {
@@ -851,7 +851,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             title: "Revelar Gabarito",
-            text: "Se houver respostas incorretas, o botão **Revelar Gabarito** ficará ativo. Clique nele para exibir o nome correto em laranja abaixo do seu erro.",
+            text: "Se houver respostas incorretas, o botão <strong>Gabarito</strong> ficará ativo. Toque nele para exibir o nome correto em laranja abaixo do seu erro.",
             target: "#showAnswersBtn",
             placement: "left",
             action: () => {
@@ -894,7 +894,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             title: "Peça Anatômica e Rótulos",
-            text: "Aqui fica a peça real. Veja o mouse interagir: ao passar sobre um ponto, a linha e a caixa se destacam. Você também pode **clicar e arrastar** os nomes para qualquer lugar da tela!",
+            text: "Aqui fica a peça real. Ao tocar ou passar sobre um ponto, a linha e a caixa se destacam. Você também pode <strong>arrastar os nomes</strong> para organizar a tela!",
             target: "#boundary-container",
             placement: "right",
             action: (callback) => {
@@ -913,8 +913,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         let currentX = labelTransforms[labelId].x;
                         let currentY = labelTransforms[labelId].y;
                         let steps = 20;
-                        let dx = (-100 - currentX) / steps;
-                        let dy = (-240 - currentY) / steps;
+                        const isMob = window.innerWidth <= 768;
+                        const targetDragX = isMob ? 18 : -100;
+                        const targetDragY = isMob ? -14 : -240;
+                        let dx = (targetDragX - currentX) / steps;
+                        let dy = (targetDragY - currentY) / steps;
                         let stepCount = 0;
                         
                         virtualCursor.classList.add('clicking');
@@ -946,7 +949,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             title: "Checklist e Dificuldades",
-            text: "Na lista lateral você ativa as marcações. Clique várias vezes no mesmo item para alternar sua classificação de estudos: <br><strong style='color: var(--cor-dificil)'>Crítico</strong>, <strong style='color: var(--cor-razoavel)'>Razoável</strong>, <strong style='color: var(--cor-facil)'>Domínio</strong> ou dê um **4º toque para apagar a caixa**!",
+            text: "Na lista você ativa as marcações. Toque várias vezes no mesmo item para alternar sua classificação de estudos: <br><strong style='color: var(--cor-dificil)'>Crítico</strong>, <strong style='color: var(--cor-razoavel)'>Razoável</strong>, <strong style='color: var(--cor-facil)'>Domínio</strong> ou dê um <strong>4º toque para apagar a caixa</strong>!",
             target: ".checklist",
             placement: "left",
             noSpotlight: true,
@@ -1101,10 +1104,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         tourBackdrop.classList.add('active');
         tourPopover.classList.add('active');
+        if (window.innerWidth <= 768) {
+            document.body.classList.add('tour-mobile-active');
+        }
         
         // Resetar posições arrastadas das etiquetas e fechar abas apenas se for o tour principal
         if (currentStepsArray === tourSteps) {
-            labelTransforms['arteria-marginal-esquerda'] = { x: 50, y: -45 };
+            labelTransforms['arteria-marginal-esquerda'] = window.innerWidth <= 768
+                ? { x: 12, y: -24 }
+                : { x: 50, y: -45 };
             updateLabelPosition('arteria-marginal-esquerda');
             const estTab = document.querySelector('.tab-pill[onclick*="tab-estudo"]');
             if (estTab) estTab.click();
@@ -1135,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     input.style.top = (rLabel.top - rArea.top) + 'px';
                     input.style.width = rLabel.width + 'px';
                     input.style.height = rLabel.height + 'px';
-                    input.style.fontSize = currentFontSize + 'px';
+                    input.style.fontSize = (window.innerWidth <= 768 ? 16 : currentFontSize) + 'px';
                     input.dataset.temporarySimulation = 'true';
                     inactiveMarker.dataset.temporarySimulation = 'true';
                     
@@ -1254,7 +1262,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 targetEl.classList.add('tour-highlight');
             }
             if (positionTargetEl) {
-                positionTargetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (positionTargetEl.id === 'boundary-container') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    const rect = positionTargetEl.getBoundingClientRect();
+                    const targetTop = Math.max(0, window.scrollY + rect.top - 72);
+                    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+                }
             }
             tourPopover.style.left = '';
             tourPopover.style.top = '';
@@ -1262,7 +1276,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tourPopover.style.transform = '';
 
             if (step.action) {
-                activeTourTimeout = setTimeout(() => step.action(), 160);
+                activeTourTimeout = setTimeout(() => step.action(), 220);
             }
             return;
         }
@@ -1328,6 +1342,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function endTour() {
         cleanupTourActions();
+        document.body.classList.remove('tour-mobile-active');
         if (tourBackdrop) {
             tourBackdrop.classList.remove('active');
             tourBackdrop.classList.remove('dimmed');
