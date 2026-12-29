@@ -1018,65 +1018,526 @@ html.dark-mode .btn-hint {
     border-color: var(--cor-razoavel) !important;
 }
 
+/* --- BOTÃO DE ALTERNÂNCIA PINOS / NOMES E BANNER DE PINO (SÓ MOBILE) --- */
+.pin-mode-toggle-btn,
+.mobile-pin-banner,
+.mobile-bottom-nav,
+#mobile-flashcard-deck,
+.checklist-num-badge {
+    display: none;
+}
+
 @media (max-width: 768px) {
-    /* Mantém a peça anatômica visível no topo enquanto a lista rola abaixo */
+    /* Mantém a peça anatômica fixa e limpa no topo enquanto o conteúdo rola abaixo */
     .image-section {
         position: sticky;
-        top: 56px;
+        top: 54px;
         z-index: 30;
-        min-height: 220px;
-        max-height: 40vh;
+        min-height: 230px;
+        max-height: 41vh;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
 
     .image-viewer {
-        padding: 14px 8px;
+        padding: 12px 10px 14px;
     }
 
     #mainImage {
         max-height: 36vh;
     }
 
-    body.tour-mobile-active {
-        padding-bottom: 260px;
+    .controls-section {
+        padding: 12px 14px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Tour em formato Bottom Sheet compacto: nunca tampa a peça nem sai cortado da tela */
-    .tour-popover {
-        position: fixed !important;
-        left: 10px !important;
-        right: 10px !important;
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-        top: auto !important;
-        width: auto !important;
-        max-width: none !important;
-        padding: 14px 16px !important;
-        border-radius: 18px !important;
-        transform: translateY(18px) !important;
-        max-height: 42vh;
-        overflow-y: auto;
-        z-index: 10005 !important;
-        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+    /* Abas e barra antiga ficam na Barra Inferior Fixa estilo App Nativo */
+    .tabs-pills,
+    .study-actions-bar {
+        display: none !important;
     }
 
-    .tour-popover.active {
-        transform: translateY(0) !important;
+    .pin-mode-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 45;
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 0.72rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
-    .tour-popover h4 {
-        font-size: 0.98rem !important;
-        margin-bottom: 6px !important;
+    body.mobile-flash-deck-active .pin-mode-toggle-btn {
+        display: none !important;
     }
 
-    .tour-popover p {
-        font-size: 0.84rem !important;
-        margin-bottom: 10px !important;
-        line-height: 1.45 !important;
+    /* --- PINOS NUMERADOS (1-7) NA PEÇA ANATÔMICA --- */
+    body.mobile-pins-mode #lines-svg {
+        display: none !important;
     }
 
-    .tour-buttons {
-        padding-top: 10px !important;
-        margin-top: 8px !important;
+    body.mobile-pins-mode .marker {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    body.mobile-pins-mode .marker-label {
+        display: none !important;
+    }
+
+    body.mobile-pins-mode .marker-dot {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 50% !important;
+        background: rgba(15, 23, 42, 0.86) !important;
+        border: 2.5px solid #FFFFFF !important;
+        color: #FFFFFF !important;
+        font-size: 0.75rem !important;
+        font-weight: 800 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42) !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    body.mobile-pins-mode .marker-dot::after {
+        content: attr(data-num);
+    }
+
+    body.mobile-pins-mode .marker.status-dificil .marker-dot {
+        background: var(--cor-dificil, #EF4444) !important;
+    }
+
+    body.mobile-pins-mode .marker.status-razoavel .marker-dot {
+        background: var(--cor-razoavel, #F59E0B) !important;
+        color: #0F172A !important;
+    }
+
+    body.mobile-pins-mode .marker.status-facil .marker-dot {
+        background: var(--cor-facil, #10B981) !important;
+    }
+
+    body.mobile-pins-mode .marker.pin-focused .marker-dot {
+        transform: translate(-50%, -50%) scale(1.25) !important;
+        box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.42), 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+        z-index: 60 !important;
+    }
+
+    /* Número correspondente em cada linha do Checklist */
+    .checklist-num-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        color: var(--text-main);
+        font-size: 0.72rem;
+        font-weight: 800;
+        margin-right: 9px;
+        flex-shrink: 0;
+    }
+
+    .checklist a.status-dificil .checklist-num-badge {
+        background: var(--cor-dificil);
+        border-color: var(--cor-dificil);
+        color: #FFFFFF;
+    }
+
+    .checklist a.status-razoavel .checklist-num-badge {
+        background: var(--cor-razoavel);
+        border-color: var(--cor-razoavel);
+        color: #0F172A;
+    }
+
+    .checklist a.status-facil .checklist-num-badge {
+        background: var(--cor-facil);
+        border-color: var(--cor-facil);
+        color: #FFFFFF;
+    }
+
+    /* Banner compacto do pino selecionado logo abaixo da imagem */
+    .mobile-pin-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        z-index: 46;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #FFFFFF;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .mobile-pin-banner.hidden {
+        display: none !important;
+    }
+
+    .mobile-pin-banner-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+
+    .mobile-pin-banner-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mobile-pin-banner-btn {
+        background: var(--accent);
+        color: #FFFFFF;
+        border: none;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-family: inherit;
+        font-size: 0.72rem;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    /* --- FLASHCARDS 1-POR-1 NO CELULAR (ESTILO DAILY ANATOMY / ANKI) --- */
+    body.mobile-flash-deck-active #lines-svg,
+    body.mobile-flash-deck-active .marker-label,
+    body.mobile-flash-deck-active .flashcard-input,
+    body.mobile-flash-deck-active .revealed-answer,
+    body.mobile-flash-deck-active #mobile-pin-banner {
+        display: none !important;
+    }
+
+    body.mobile-flash-deck-active .marker {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target {
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target .marker-dot {
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 50% !important;
+        background: var(--accent) !important;
+        border: 3px solid #FFFFFF !important;
+        color: #FFFFFF !important;
+        font-size: 0.85rem !important;
+        font-weight: 800 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        animation: deck-pin-pulse 1.4s infinite !important;
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target .marker-dot::after {
+        content: "?";
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target.deck-correct .marker-dot {
+        background: var(--cor-facil, #10B981) !important;
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target.deck-correct .marker-dot::after {
+        content: "✓";
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target.deck-wrong .marker-dot {
+        background: var(--cor-dificil, #EF4444) !important;
+    }
+
+    body.mobile-flash-deck-active .marker.deck-target.deck-wrong .marker-dot::after {
+        content: "✗";
+    }
+
+    @keyframes deck-pin-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+        70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    #mobile-flashcard-deck:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .mflash-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .mflash-counter {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+    }
+
+    .mflash-xp {
+        font-size: 0.74rem;
+        font-weight: 800;
+        color: var(--accent);
+        background: var(--accent-soft, rgba(32, 178, 170, 0.14));
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .mflash-progress-track {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+    }
+
+    .mflash-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        transition: width 0.25s ease;
+    }
+
+    .mflash-mode-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: var(--bg-body);
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 12px;
+    }
+
+    .mflash-mode-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        padding: 8px 6px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .mflash-mode-btn.active {
+        background: var(--accent);
+        color: #FFFFFF;
+    }
+
+    .mflash-card {
+        background: var(--bg-body);
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .mflash-prompt {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0;
+    }
+
+    .mflash-input {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 16px !important;
+        font-weight: 700;
+        outline: none;
+    }
+
+    .mflash-input:focus {
+        border-color: var(--accent);
+    }
+
+    .mflash-hint {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        font-size: 0.8rem;
+        color: var(--text-main);
+        line-height: 1.45;
+    }
+
+    .mflash-feedback {
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .mflash-feedback.correct {
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #10B981;
+    }
+
+    .mflash-feedback.wrong {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.42);
+        color: #EF4444;
+    }
+
+    .mflash-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .mflash-anki-reveal {
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1.5px solid var(--accent);
+        text-align: center;
+    }
+
+    .mflash-anki-reveal h4 {
+        margin: 0 0 6px;
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: var(--accent);
+    }
+
+    .mflash-anki-reveal p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
+
+    .mflash-anki-grade {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .mflash-grade-btn {
+        border: none;
+        border-radius: 11px;
+        padding: 12px 6px;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .mflash-grade-btn.err { background: rgba(239, 68, 68, 0.16); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .mflash-grade-btn.mid { background: rgba(245, 158, 11, 0.16); color: #D97706; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .mflash-grade-btn.ok { background: rgba(16, 185, 129, 0.18); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.45); }
+
+    .mflash-summary {
+        text-align: center;
+        padding: 18px 14px;
+        border-radius: 16px;
+        background: var(--bg-body);
+        border: 1.5px solid var(--border);
+    }
+
+    .mflash-summary-pct {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: var(--accent);
+        margin: 4px 0;
+    }
+
+    /* --- BARRA DE NAVEGAÇÃO INFERIOR FIXA (ESTILO APP NATIVO) --- */
+    .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 95;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark-mode .mobile-bottom-nav,
+    html.dark-mode .mobile-bottom-nav {
+        background: rgba(15, 23, 42, 0.94);
+        border-top-color: rgba(148, 163, 184, 0.18);
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .mbn-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 4px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-decoration: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .mbn-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mbn-btn.active {
+        color: var(--accent);
+        background: var(--accent-soft, rgba(32, 178, 170, 0.12));
     }
 
     .study-toolbar {

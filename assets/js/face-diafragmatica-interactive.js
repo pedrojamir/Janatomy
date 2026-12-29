@@ -437,6 +437,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     document.getElementById('flashcardBtn').addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+            startMobileFlashcardDeck();
+            return;
+        }
         const actives = document.querySelectorAll('.marker.active');
         if (actives.length === 0) { document.getElementById('warning-modal').style.display = 'flex'; return; }
         currentMode = 'flashcard';
@@ -451,13 +455,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const scoreEl = document.getElementById('score-display');
         if (scoreEl) scoreEl.classList.add('hidden');
 
-        const willAutoStartTour = !localStorage.getItem('tour-flashcards-auto-v2');
+        const willAutoStartTour = !localStorage.getItem('tour-flashcards-auto-v3');
         if (willAutoStartTour) {
             setTimeout(() => {
-                if (currentMode === 'flashcard' && !localStorage.getItem('tour-flashcards-auto-v2')) {
-                    startTour(flashcardTourSteps);
+                if (currentMode === 'flashcard' && !localStorage.getItem('tour-flashcards-auto-v3')) {
+                    launchStudyTour(true);
                 }
-            }, 450);
+            }, 420);
         }
 
         const isMobile = window.innerWidth <= 768;
@@ -1416,40 +1420,131 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem(completedKey, 'true');
     }
 
-    // Vincula botão iniciar do header de forma dinâmica dependendo do modo ativo (Estudo ou Flashcards)
-    const tourStartBtn = document.getElementById('tourStartBtn');
-    if (tourStartBtn) {
-        tourStartBtn.addEventListener('click', () => {
-            if (currentMode === 'flashcard') {
-                startTour(flashcardTourSteps);
-            } else {
-                startTour(tourSteps);
-            }
+    // --- GUIA HÍBRIDO: 3 SLIDES VISUAIS NO CELULAR + DRIVER.JS NO DESKTOP ---
+    function launchStudyTour(isFlashcards = false) {
+        if (typeof window.JanatomyTour === 'undefined') {
+            startTour(isFlashcards ? flashcardTourSteps : tourSteps);
+            return;
+        }
+
+        if (isFlashcards && !window.JanatomyTour.isMobile()) {
+            window.JanatomyTour.start({
+                storageKey: 'tour-flashcards-auto-v3',
+                kicker: 'Guia · Flashcards',
+                mobileSlides: window.JanatomyTour.STUDY_MOBILE_SLIDES,
+                desktopSteps: [
+                    {
+                        popover: {
+                            title: 'Modo Flashcards Ativo',
+                            description: 'Digite o nome das estruturas diretamente nos campos ligados à peça. Acentos, maiúsculas e abreviações comuns (A., V., VE) são aceitas!'
+                        }
+                    },
+                    {
+                        element: '#hintBtn',
+                        popover: {
+                            title: 'Dica Progressiva',
+                            description: 'Travou em alguma estrutura? 1º clique mostra as iniciais e o 2º exibe a dica anatômica.',
+                            side: 'left'
+                        }
+                    },
+                    {
+                        element: '#checkBtn',
+                        popover: {
+                            title: 'Validar e Refazer Erros',
+                            description: 'Pressione Enter ou clique em Validar Respostas. Se errar algo, você pode revelar o gabarito ou refazer apenas as erradas!',
+                            side: 'left'
+                        }
+                    }
+                ]
+            });
+            return;
+        }
+
+        window.JanatomyTour.start({
+            storageKey: 'tour-auto-v3',
+            kicker: 'Guia Rápido · Estudo',
+            doneLabel: 'Começar a estudar',
+            mobileSlides: window.JanatomyTour.STUDY_MOBILE_SLIDES,
+            desktopSteps: [
+                {
+                    popover: {
+                        title: 'Bem-vindo ao Janatomy!',
+                        description: 'Explore peças anatômicas reais, classifique seu nível de domínio, pratique com Flashcards ativos e teste-se no Simulado.'
+                    }
+                },
+                {
+                    element: '#boundary-container',
+                    popover: {
+                        title: 'Peça Anatômica Interativa',
+                        description: 'Aqui aparecem as marcações ligadas aos pontos reais. Você pode arrastar qualquer rótulo para organizar melhor a tela.',
+                        side: 'right'
+                    }
+                },
+                {
+                    element: '.study-toolbar',
+                    popover: {
+                        title: 'Progresso e Atalhos',
+                        description: 'Acompanhe quantas estruturas já marcou, ajuste o tamanho da fonte (-A / +A) ou use Mostrar / Limpar em 1 clique.',
+                        side: 'left'
+                    }
+                },
+                {
+                    element: '.checklist',
+                    popover: {
+                        title: 'Checklist por Domínio',
+                        description: 'Clique várias vezes em um item para alternar: 1º Crítico (vermelho), 2º Razoável (amarelo), 3º Domínio (verde) e 4º limpa.',
+                        side: 'left'
+                    }
+                },
+                {
+                    element: '.tabs-pills',
+                    popover: {
+                        title: 'Correlação Clínica e Notas',
+                        description: 'Alterne para Correlação Clínica para ler a aplicação médica da estrutura selecionada e salvar suas próprias anotações.',
+                        side: 'left'
+                    }
+                },
+                {
+                    element: '.study-actions-bar',
+                    popover: {
+                        title: 'Flashcards e Simulado',
+                        description: 'Quando quiser testar sua memória ativa, clique em Flashcards ou inicie o Simulado Prático cronometrado!',
+                        side: 'top'
+                    }
+                }
+            ]
         });
     }
 
-    // Fechar tour com tecla Esc
+    const tourStartBtn = document.getElementById('tourStartBtn');
+    if (tourStartBtn) {
+        tourStartBtn.addEventListener('click', () => {
+            launchStudyTour(currentMode === 'flashcard' && window.innerWidth > 768);
+        });
+    }
+
+    // Fechar tour legado com Esc se estiver aberto
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && tourPopover && tourPopover.classList.contains('active')) {
             endTour();
         }
     });
 
-    // Iniciar tour automaticamente no primeiro acesso à tela de Estudo
+    // Iniciar tour automaticamente no primeiro acesso (v3: novo guia híbrido)
     let autoTourScheduled = false;
     function scheduleAutoTour() {
         if (autoTourScheduled) return;
         autoTourScheduled = true;
-        if (!localStorage.getItem('tour-auto-v2')) {
+        if (!localStorage.getItem('tour-auto-v3')) {
             setTimeout(() => {
-                if (currentMode !== 'flashcard' && !localStorage.getItem('tour-auto-v2')) {
-                    startTour(tourSteps);
+                if (currentMode !== 'flashcard' && !localStorage.getItem('tour-auto-v3')) {
+                    launchStudyTour(false);
                 }
-            }, 500);
+            }, 450);
         }
     }
 
-    // --- DADOS E MÉTODOS DE CORRELAÇÃO CLÍNICA DINÂMICA ---
+    // --- DADOS E MÉTODOS DE CORREÇÃO CLÍNICA DINÂMICA ---
     let lastSelectedStructureId = '';
 
     const correlacoesClinicas = {
@@ -1498,15 +1593,13 @@ document.addEventListener('DOMContentLoaded', function() {
             cardTitle.textContent = data.title;
             cardText.textContent = data.text;
             
-            // Exibe e carrega as anotações personalizadas do localStorage
             if (notesContainer && notesText) {
                 notesContainer.classList.remove('hidden');
                 notesText.value = localStorage.getItem('note-' + id) || '';
             }
         } else {
-            // Reverte para o estado inicial
             cardTitle.textContent = 'Nenhuma Estrutura Selecionada';
-            cardText.innerHTML = 'Selecione uma estrutura na aba de <strong>Estudo</strong> ou clique nas caixas para exibir sua respectiva correlação clínica detalhada aqui.';
+            cardText.innerHTML = 'Selecione uma estrutura na aba de <strong>Estudo</strong> ou toque em um pino para exibir sua respectiva correlação clínica detalhada aqui.';
             if (notesContainer) {
                 notesContainer.classList.add('hidden');
             }
@@ -1523,14 +1616,14 @@ document.addEventListener('DOMContentLoaded', function() {
     function syncClinicalTabState() {
         const actives = document.querySelectorAll('.checklist a.active');
         if (actives.length > 0) {
-            // Encontra se a última selecionada ainda está ativa
             const isLastActive = Array.from(actives).some(link => link.dataset.target === lastSelectedStructureId);
             if (isLastActive) {
                 window.updateClinicalCorrelation(lastSelectedStructureId);
             } else {
-                // Senão exibe a primeira estrutura ativa disponível
                 window.updateClinicalCorrelation(actives[0].dataset.target);
             }
+        } else if (lastSelectedStructureId && correlacoesClinicas[lastSelectedStructureId]) {
+            window.updateClinicalCorrelation(lastSelectedStructureId);
         } else {
             window.updateClinicalCorrelation('');
         }
@@ -1550,7 +1643,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('last-simulado-wrongs').textContent = data.wrongs;
                 document.getElementById('last-simulado-badge').textContent = data.pct + '%';
                 
-                // Adapta a cor do badge com base no resultado
                 const badge = document.getElementById('last-simulado-badge');
                 if (data.pct < 40) {
                     badge.style.borderColor = 'var(--cor-dificil)';
@@ -1572,6 +1664,440 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // ==========================================
+    // EXPERIÊNCIA NATIVA MOBILE (PINOS 1-7, FLASHCARDS 1-POR-1 ANKI, BOTTOM NAV)
+    // ==========================================
+    let mobilePinsEnabled = window.innerWidth <= 768;
+    const pinModeToggleBtn = document.getElementById('pinModeToggleBtn');
+    const mobilePinBanner = document.getElementById('mobile-pin-banner');
+    const mpbNum = document.getElementById('mpb-num');
+    const mpbName = document.getElementById('mpb-name');
+    const mpbClinicBtn = document.getElementById('mpb-clinic-btn');
+    const mobileFlashDeckEl = document.getElementById('mobile-flashcard-deck');
+    const mobileBottomNav = document.getElementById('mobile-bottom-nav');
+
+    function escapeMobileHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function applyMobilePinsMode() {
+        const isMob = window.innerWidth <= 768;
+        if (isMob && mobilePinsEnabled && !document.body.classList.contains('mobile-flash-deck-active')) {
+            document.body.classList.add('mobile-pins-mode');
+            if (pinModeToggleBtn) pinModeToggleBtn.textContent = 'Aa · Ver nomes';
+        } else {
+            document.body.classList.remove('mobile-pins-mode');
+            if (pinModeToggleBtn) pinModeToggleBtn.textContent = '123 · Pinos';
+            if (mobilePinBanner) mobilePinBanner.classList.add('hidden');
+            updateAllLines();
+        }
+    }
+
+    function focusMobilePin(markerId) {
+        if (window.innerWidth > 768 || !mobilePinsEnabled) return;
+        document.querySelectorAll('.marker.pin-focused').forEach(el => el.classList.remove('pin-focused'));
+        const marker = document.getElementById(markerId);
+        const link = document.querySelector(`.checklist a[data-target="${markerId}"]`);
+        if (!marker || !link) return;
+
+        marker.classList.add('pin-focused');
+        const num = marker.dataset.num || link.dataset.num || '';
+        const name = marker.querySelector('.marker-label')?.textContent.trim() || '';
+        if (mpbNum) mpbNum.textContent = num;
+        if (mpbName) mpbName.textContent = name;
+        if (mobilePinBanner) mobilePinBanner.classList.remove('hidden');
+
+        window.updateClinicalCorrelation(markerId);
+    }
+
+    // Injeta os números (1 a 7) nas linhas do checklist e vincula toque direto nos pinos
+    function initMobilePinsAndNav() {
+        document.querySelectorAll('.checklist a[data-num]').forEach(link => {
+            if (!link.querySelector('.checklist-num-badge')) {
+                const badge = document.createElement('span');
+                badge.className = 'checklist-num-badge';
+                badge.textContent = link.dataset.num;
+                link.insertBefore(badge, link.firstChild);
+            }
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768 && mobilePinsEnabled) {
+                    setTimeout(() => focusMobilePin(link.dataset.target), 10);
+                }
+            });
+        });
+
+        document.querySelectorAll('.marker').forEach(marker => {
+            const dot = marker.querySelector('.marker-dot');
+            if (!dot) return;
+            dot.addEventListener('click', (e) => {
+                if (window.innerWidth > 768 || !mobilePinsEnabled || currentMode === 'flashcard') return;
+                e.stopPropagation();
+                focusMobilePin(marker.id);
+                const link = document.querySelector(`.checklist a[data-target="${marker.id}"]`);
+                if (link) {
+                    // Destaca a estrutura e exibe o painel de informação abaixo
+                    const infoPanel = document.getElementById('info-panel');
+                    const infoTitle = document.getElementById('info-title');
+                    const infoText = document.getElementById('info-text');
+                    if (infoPanel && infoTitle && infoText) {
+                        infoTitle.textContent = marker.querySelector('.marker-label')?.textContent.trim() || '';
+                        infoText.textContent = link.dataset.info || '';
+                        infoPanel.classList.remove('hidden');
+                    }
+                }
+            });
+        });
+
+        if (pinModeToggleBtn) {
+            pinModeToggleBtn.addEventListener('click', () => {
+                mobilePinsEnabled = !mobilePinsEnabled;
+                applyMobilePinsMode();
+            });
+        }
+
+        if (mpbClinicBtn) {
+            mpbClinicBtn.addEventListener('click', () => {
+                switchMobileNav('clinica');
+            });
+        }
+
+        if (mobileBottomNav) {
+            mobileBottomNav.querySelectorAll('.mbn-btn[data-nav]').forEach(btn => {
+                if (btn.tagName === 'A') return; // Simulado navega direto
+                btn.addEventListener('click', () => {
+                    switchMobileNav(btn.dataset.nav);
+                });
+            });
+        }
+
+        applyMobilePinsMode();
+    }
+
+    function setBottomNavActive(navKey) {
+        if (!mobileBottomNav) return;
+        mobileBottomNav.querySelectorAll('.mbn-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.nav === navKey);
+        });
+    }
+
+    function switchMobileNav(navKey) {
+        if (navKey === 'flashcards') {
+            startMobileFlashcardDeck();
+            return;
+        }
+        exitMobileFlashcardDeck();
+        setBottomNavActive(navKey);
+
+        const tabsWrapper = document.getElementById('tabs-wrapper');
+        if (tabsWrapper) tabsWrapper.classList.remove('hidden');
+
+        if (navKey === 'clinica') {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const clinTab = document.getElementById('tab-correlacao-clinica');
+            if (clinTab) clinTab.classList.add('active');
+            syncClinicalTabState();
+        } else {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const estTab = document.getElementById('tab-estudo');
+            if (estTab) estTab.classList.add('active');
+        }
+    }
+
+    // --- ENGINE DE FLASHCARDS 1-POR-1 MOBILE (DIGITAR + VIRAR CARTA ANKI) ---
+    let mDeck = [];
+    let mDeckIdx = 0;
+    let mDeckSubMode = 'type'; // 'type' | 'anki'
+    let mDeckCorrect = 0;
+    let mDeckWrong = 0;
+    let mDeckWrongItems = [];
+    let mDeckStructDetails = {};
+    let mDeckHintStage = 0;
+    let mDeckAnswered = false;
+    let mDeckRevealed = false;
+    let mDeckIsRetry = false;
+
+    function collectDeckItems(customSubset = null) {
+        if (Array.isArray(customSubset) && customSubset.length > 0) {
+            return [...customSubset];
+        }
+        const activeMarkers = Array.from(document.querySelectorAll('.marker.active'));
+        const sourceMarkers = activeMarkers.length > 0
+            ? activeMarkers
+            : Array.from(document.querySelectorAll('.marker'));
+
+        return sourceMarkers.map(m => {
+            const link = document.querySelector(`.checklist a[data-target="${m.id}"]`);
+            return {
+                id: m.id,
+                name: m.querySelector('.marker-label')?.textContent.trim() || '',
+                info: link ? (link.dataset.info || '') : ''
+            };
+        });
+    }
+
+    function startMobileFlashcardDeck(customSubset = null) {
+        mDeckIsRetry = Array.isArray(customSubset) && customSubset.length > 0;
+        mDeck = collectDeckItems(customSubset).sort(() => Math.random() - 0.5);
+        mDeckIdx = 0;
+        mDeckCorrect = 0;
+        mDeckWrong = 0;
+        mDeckWrongItems = [];
+        mDeckStructDetails = {};
+        mDeckHintStage = 0;
+        mDeckAnswered = false;
+        mDeckRevealed = false;
+
+        currentMode = 'flashcard';
+        document.body.classList.add('mobile-flash-deck-active');
+        document.body.classList.remove('mobile-pins-mode');
+        document.getElementById('tabs-wrapper').classList.add('hidden');
+        document.getElementById('flashcard-controls').classList.add('hidden');
+        if (mobileFlashDeckEl) mobileFlashDeckEl.classList.remove('hidden');
+        setBottomNavActive('flashcards');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderMobileFlashcardCard();
+    }
+
+    function exitMobileFlashcardDeck() {
+        currentMode = 'study';
+        document.body.classList.remove('mobile-flash-deck-active');
+        document.querySelectorAll('.marker').forEach(m => {
+            m.classList.remove('deck-target', 'deck-correct', 'deck-wrong');
+        });
+        if (mobileFlashDeckEl) {
+            mobileFlashDeckEl.classList.add('hidden');
+            mobileFlashDeckEl.innerHTML = '';
+        }
+        document.getElementById('flashcard-controls').classList.add('hidden');
+        document.getElementById('tabs-wrapper').classList.remove('hidden');
+        applyMobilePinsMode();
+    }
+
+    function highlightDeckMarker(markerId, stateClass = '') {
+        document.querySelectorAll('.marker').forEach(m => {
+            m.classList.remove('deck-target', 'deck-correct', 'deck-wrong');
+        });
+        const target = document.getElementById(markerId);
+        if (target) {
+            target.classList.add('deck-target');
+            if (stateClass) target.classList.add(stateClass);
+        }
+    }
+
+    function renderMobileFlashcardCard() {
+        if (!mobileFlashDeckEl) return;
+
+        if (mDeckIdx >= mDeck.length) {
+            renderMobileFlashcardSummary();
+            return;
+        }
+
+        const item = mDeck[mDeckIdx];
+        mDeckHintStage = 0;
+        mDeckAnswered = false;
+        mDeckRevealed = false;
+        highlightDeckMarker(item.id);
+
+        const total = mDeck.length;
+        const pctBar = Math.round((mDeckIdx / total) * 100);
+        const xpNow = mDeckCorrect * 20;
+
+        mobileFlashDeckEl.innerHTML = `
+            <div class="mflash-top">
+                <span class="mflash-counter">Carta ${mDeckIdx + 1} de ${total}</span>
+                <span class="mflash-xp">⚡ +${xpNow} XP</span>
+            </div>
+            <div class="mflash-progress-track">
+                <div class="mflash-progress-fill" style="width:${pctBar}%;"></div>
+            </div>
+            <div class="mflash-mode-switch">
+                <button type="button" class="mflash-mode-btn ${mDeckSubMode === 'type' ? 'active' : ''}" data-sm="type">Digitar</button>
+                <button type="button" class="mflash-mode-btn ${mDeckSubMode === 'anki' ? 'active' : ''}" data-sm="anki">Virar Carta (Anki)</button>
+            </div>
+            <div class="mflash-card" id="mflash-card-body"></div>
+        `;
+
+        mobileFlashDeckEl.querySelectorAll('.mflash-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                mDeckSubMode = btn.dataset.sm;
+                renderMobileCardBody(item);
+                mobileFlashDeckEl.querySelectorAll('.mflash-mode-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.sm === mDeckSubMode);
+                });
+            });
+        });
+
+        renderMobileCardBody(item);
+    }
+
+    function renderMobileCardBody(item) {
+        const body = document.getElementById('mflash-card-body');
+        if (!body) return;
+
+        if (mDeckSubMode === 'anki') {
+            body.innerHTML = `
+                <p class="mflash-prompt">Qual é a estrutura marcada com <strong>?</strong> na peça acima?</p>
+                <div id="mflash-anki-area">
+                    <button type="button" id="mflash-reveal-btn" class="btn-action btn-primary" style="margin-top:0;">Mostrar Resposta</button>
+                </div>
+            `;
+            document.getElementById('mflash-reveal-btn').addEventListener('click', () => {
+                mDeckRevealed = true;
+                const area = document.getElementById('mflash-anki-area');
+                if (!area) return;
+                area.innerHTML = `
+                    <div class="mflash-anki-reveal">
+                        <h4>${escapeMobileHtml(item.name)}</h4>
+                        <p>${escapeMobileHtml(item.info)}</p>
+                    </div>
+                    <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-align:center;margin:10px 0 6px;">Como você se saiu?</div>
+                    <div class="mflash-anki-grade">
+                        <button type="button" class="mflash-grade-btn err" data-grade="err">Errei</button>
+                        <button type="button" class="mflash-grade-btn mid" data-grade="mid">Quase</button>
+                        <button type="button" class="mflash-grade-btn ok" data-grade="ok">Acertei</button>
+                    </div>
+                `;
+                area.querySelectorAll('.mflash-grade-btn').forEach(gBtn => {
+                    gBtn.addEventListener('click', () => {
+                        const grade = gBtn.dataset.grade;
+                        if (grade === 'ok') {
+                            mDeckCorrect++;
+                            mDeckStructDetails[item.name] = true;
+                            highlightDeckMarker(item.id, 'deck-correct');
+                        } else {
+                            mDeckWrong++;
+                            mDeckStructDetails[item.name] = false;
+                            if (!mDeckWrongItems.some(w => w.id === item.id)) mDeckWrongItems.push(item);
+                            highlightDeckMarker(item.id, 'deck-wrong');
+                        }
+                        setTimeout(() => {
+                            mDeckIdx++;
+                            renderMobileFlashcardCard();
+                        }, 260);
+                    });
+                });
+            });
+            return;
+        }
+
+        // Modo Digitar (com correção inteligente + Dica)
+        body.innerHTML = `
+            <p class="mflash-prompt">Qual é a estrutura marcada com <strong>?</strong> na peça?</p>
+            <input type="text" id="mflash-type-input" class="mflash-input" placeholder="Digite o nome (ex: VE, A. marginal...)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <div id="mflash-hint-slot" class="mflash-hint hidden"></div>
+            <div id="mflash-feedback-slot" class="hidden"></div>
+            <button type="button" id="mflash-check-btn" class="btn-action btn-primary" style="margin-top:0;">Validar Resposta</button>
+            <div class="mflash-row-2" id="mflash-sub-actions">
+                <button type="button" id="mflash-hint-btn" class="btn-action btn-hint" style="margin-top:0;padding:11px;">💡 Dica</button>
+                <button type="button" id="mflash-skip-btn" class="btn-action" style="margin-top:0;padding:11px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-muted);">Pular</button>
+            </div>
+        `;
+
+        const inp = document.getElementById('mflash-type-input');
+        const checkBtnMob = document.getElementById('mflash-check-btn');
+        const hintBtnMob = document.getElementById('mflash-hint-btn');
+        const skipBtnMob = document.getElementById('mflash-skip-btn');
+        const hintSlot = document.getElementById('mflash-hint-slot');
+        const feedbackSlot = document.getElementById('mflash-feedback-slot');
+
+        function handleTypeSubmit(skipped = false) {
+            if (mDeckAnswered) {
+                mDeckIdx++;
+                renderMobileFlashcardCard();
+                return;
+            }
+            mDeckAnswered = true;
+            inp.disabled = true;
+            const userVal = inp.value.trim();
+            const matched = !skipped && checkAnatomyMatch(userVal, item.name);
+
+            feedbackSlot.classList.remove('hidden');
+            if (matched) {
+                mDeckCorrect++;
+                mDeckStructDetails[item.name] = true;
+                highlightDeckMarker(item.id, 'deck-correct');
+                feedbackSlot.className = 'mflash-feedback correct';
+                feedbackSlot.innerHTML = `✓ Correto! <strong>${escapeMobileHtml(item.name)}</strong> (+20 XP)`;
+            } else {
+                mDeckWrong++;
+                mDeckStructDetails[item.name] = false;
+                if (!mDeckWrongItems.some(w => w.id === item.id)) mDeckWrongItems.push(item);
+                highlightDeckMarker(item.id, 'deck-wrong');
+                feedbackSlot.className = 'mflash-feedback wrong';
+                feedbackSlot.innerHTML = `✗ Resposta correta: <strong>${escapeMobileHtml(item.name)}</strong><br><span style="font-weight:600;opacity:0.9;">${escapeMobileHtml(item.info)}</span>`;
+            }
+
+            checkBtnMob.textContent = mDeckIdx === mDeck.length - 1 ? 'Ver Resultado' : 'Próxima Carta →';
+            const subAct = document.getElementById('mflash-sub-actions');
+            if (subAct) subAct.classList.add('hidden');
+        }
+
+        checkBtnMob.addEventListener('click', () => handleTypeSubmit(false));
+        skipBtnMob.addEventListener('click', () => handleTypeSubmit(true));
+        inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleTypeSubmit(false);
+            }
+        });
+
+        hintBtnMob.addEventListener('click', () => {
+            mDeckHintStage = Math.min(2, mDeckHintStage + 1);
+            hintSlot.classList.remove('hidden');
+            if (mDeckHintStage === 1) {
+                hintSlot.innerHTML = `<strong>Iniciais:</strong> ${escapeMobileHtml(buildInitialsMask(item.name))}`;
+            } else {
+                hintSlot.innerHTML = `<strong>Dica anatômica:</strong> ${escapeMobileHtml(item.info || buildInitialsMask(item.name))}`;
+            }
+        });
+    }
+
+    function renderMobileFlashcardSummary() {
+        document.querySelectorAll('.marker').forEach(m => {
+            m.classList.remove('deck-target', 'deck-correct', 'deck-wrong');
+        });
+        const total = mDeckCorrect + mDeckWrong;
+        const pct = total > 0 ? Math.round((mDeckCorrect / total) * 100) : 0;
+        const xpTotal = mDeckCorrect * 20;
+
+        if (!mDeckIsRetry && typeof Tracker !== 'undefined' && total > 0) {
+            Tracker.recordFlashcardSession(
+                mDeckCorrect,
+                mDeckWrong,
+                'sist_cardiovascular/face-diafragmatica',
+                'Face Diafragmática',
+                mDeckStructDetails
+            );
+        }
+
+        mobileFlashDeckEl.innerHTML = `
+            <div class="mflash-summary">
+                <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Baralho Concluído</div>
+                <div class="mflash-summary-pct">${pct}%</div>
+                <div style="font-size:0.86rem;font-weight:700;color:var(--text-main);margin-bottom:6px;">
+                    ${mDeckCorrect} acertos · ${mDeckWrong} para revisar
+                </div>
+                <div style="font-size:0.8rem;font-weight:800;color:var(--accent);margin-bottom:16px;">⚡ +${xpTotal} XP ganhos</div>
+                ${mDeckWrongItems.length > 0 ? `<button type="button" id="mflash-retry-wrong" class="btn-action btn-primary" style="margin-top:0;">Refazer apenas as erradas (${mDeckWrongItems.length})</button>` : ''}
+                <button type="button" id="mflash-restart-all" class="btn-action btn-secondary-outline" style="margin-top:10px;">Estudar baralho novamente</button>
+                <button type="button" id="mflash-back-study" class="btn-action" style="margin-top:10px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-main);">Voltar ao Estudo</button>
+            </div>
+        `;
+
+        const retryBtn = document.getElementById('mflash-retry-wrong');
+        if (retryBtn) retryBtn.addEventListener('click', () => startMobileFlashcardDeck(mDeckWrongItems));
+        document.getElementById('mflash-restart-all').addEventListener('click', () => startMobileFlashcardDeck());
+        document.getElementById('mflash-back-study').addEventListener('click', () => switchMobileNav('estudo'));
+    }
+
+    initMobilePinsAndNav();
+
     if (mainImage.complete && mainImage.naturalWidth > 0) initialize(); else mainImage.onload = initialize;
-    window.addEventListener('resize', updateAllLines);
+    window.addEventListener('resize', () => {
+        applyMobilePinsMode();
+        updateAllLines();
+    });
 });

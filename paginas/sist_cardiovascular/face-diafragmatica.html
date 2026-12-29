@@ -10,9 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/main.css?v=2.7">
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.7">
-    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.7">
+    <link rel="stylesheet" href="../../assets/css/main.css?v=2.8">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.8">
+    <link rel="stylesheet" href="../../assets/css/face-diafragmatica.css?v=2.8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
+    <link rel="stylesheet" href="../../assets/css/janatomy-tour.css?v=2.8">
     <style>
         .marker-label, .revealed-answer, .flashcard-input {
             line-height: 1.4 !important;
@@ -31,20 +33,28 @@
 
     <main>
         <section class="image-section" id="boundary-container">
+            <button type="button" id="pinModeToggleBtn" class="pin-mode-toggle-btn" title="Alternar entre pinos numerados e nomes">123 · Pinos</button>
             <div class="image-viewer" id="main-viewer">
                 <svg id="lines-svg"></svg>
                 <div id="interactiveArea">
                     <img id="mainImage" src="../../assets/imagens/cardiovascular/coracao-vista-posterior.jpg" alt="Anatomia do Coração">
 
                     <!-- Marcadores -->
-                    <div id="arteria-marginal-esquerda" class="marker" data-top="46.34" data-left="27.09"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Artéria Marginal Esquerda</div></div>
-                    <div id="ramos-ventriculares-posteriores" class="marker" data-top="46.38" data-left="39.48"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Ramos Ventriculares Posteriores</div></div>
-                    <div id="seio-coronario" class="marker" data-top="38.81" data-left="61.38"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Seio Coronário</div></div>
-                    <div id="ventriculo-esquerdo" class="marker" data-top="60.00" data-left="51.87"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Ventrículo Esquerdo</div></div>
-                    <div id="auricula-esquerda" class="marker" data-top="37.73" data-left="28.24"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Aurícula Esquerda</div></div>
-                    <div id="apice-do-coracao" class="marker" data-top="84.85" data-left="44.38"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Ápice do Coração</div></div>
-                    <div id="veia-interventricular-posterior" class="marker" data-top="52.43" data-left="69.74"><div class="marker-dot"></div><div class="marker-label" style="line-height: 1.4;">Veia Interventricular Posterior</div></div>
+                    <div id="arteria-marginal-esquerda" class="marker" data-num="1" data-top="46.34" data-left="27.09"><div class="marker-dot" data-num="1"></div><div class="marker-label" style="line-height: 1.4;">Artéria Marginal Esquerda</div></div>
+                    <div id="ramos-ventriculares-posteriores" class="marker" data-num="2" data-top="46.38" data-left="39.48"><div class="marker-dot" data-num="2"></div><div class="marker-label" style="line-height: 1.4;">Ramos Ventriculares Posteriores</div></div>
+                    <div id="seio-coronario" class="marker" data-num="3" data-top="38.81" data-left="61.38"><div class="marker-dot" data-num="3"></div><div class="marker-label" style="line-height: 1.4;">Seio Coronário</div></div>
+                    <div id="ventriculo-esquerdo" class="marker" data-num="4" data-top="60.00" data-left="51.87"><div class="marker-dot" data-num="4"></div><div class="marker-label" style="line-height: 1.4;">Ventrículo Esquerdo</div></div>
+                    <div id="auricula-esquerda" class="marker" data-num="5" data-top="37.73" data-left="28.24"><div class="marker-dot" data-num="5"></div><div class="marker-label" style="line-height: 1.4;">Aurícula Esquerda</div></div>
+                    <div id="apice-do-coracao" class="marker" data-num="6" data-top="84.85" data-left="44.38"><div class="marker-dot" data-num="6"></div><div class="marker-label" style="line-height: 1.4;">Ápice do Coração</div></div>
+                    <div id="veia-interventricular-posterior" class="marker" data-num="7" data-top="52.43" data-left="69.74"><div class="marker-dot" data-num="7"></div><div class="marker-label" style="line-height: 1.4;">Veia Interventricular Posterior</div></div>
                 </div>
+            </div>
+            <div id="mobile-pin-banner" class="mobile-pin-banner hidden">
+                <div class="mobile-pin-banner-text">
+                    <span id="mpb-num" class="checklist-num-badge" style="margin-right:0;">1</span>
+                    <span id="mpb-name" class="mobile-pin-banner-name">Estrutura</span>
+                </div>
+                <button type="button" id="mpb-clinic-btn" class="mobile-pin-banner-btn">Clínica &rarr;</button>
             </div>
         </section>
 
@@ -81,13 +91,13 @@
                     </div>
 
                     <ul class="checklist">
-                        <li><a href="#" data-target="arteria-marginal-esquerda" data-info="Ramo da artéria circunflexa para o ventrículo esquerdo.">Artéria Marginal Esquerda</a></li>
-                        <li><a href="#" data-target="ramos-ventriculares-posteriores" data-info="Irrigam a porção posterior de ambos os ventrículos.">Ramos Ventriculares Posteriores</a></li>
-                        <li><a href="#" data-target="seio-coronario" data-info="Grande canal venoso coletor do miocárdio.">Seio Coronário</a></li>
-                        <li><a href="#" data-target="ventriculo-esquerdo" data-info="Responsável pelo bombeamento para a circulação sistêmica.">Ventrículo Esquerdo</a></li>
-                        <li><a href="#" data-target="auricula-esquerda" data-info="Pequena expansão muscular do átrio esquerdo.">Aurícula Esquerda</a></li>
-                        <li><a href="#" data-target="apice-do-coracao" data-info="A ponta inferior e lateral do órgão.">Ápice do Coração</a></li>
-                        <li><a href="#" data-target="veia-interventricular-posterior" data-info="Acompanha a artéria homônima no sulco.">Veia Interventricular Posterior</a></li>
+                        <li><a href="#" data-num="1" data-target="arteria-marginal-esquerda" data-info="Ramo da artéria circunflexa para o ventrículo esquerdo.">Artéria Marginal Esquerda</a></li>
+                        <li><a href="#" data-num="2" data-target="ramos-ventriculares-posteriores" data-info="Irrigam a porção posterior de ambos os ventrículos.">Ramos Ventriculares Posteriores</a></li>
+                        <li><a href="#" data-num="3" data-target="seio-coronario" data-info="Grande canal venoso coletor do miocárdio.">Seio Coronário</a></li>
+                        <li><a href="#" data-num="4" data-target="ventriculo-esquerdo" data-info="Responsável pelo bombeamento para a circulação sistêmica.">Ventrículo Esquerdo</a></li>
+                        <li><a href="#" data-num="5" data-target="auricula-esquerda" data-info="Pequena expansão muscular do átrio esquerdo.">Aurícula Esquerda</a></li>
+                        <li><a href="#" data-num="6" data-target="apice-do-coracao" data-info="A ponta inferior e lateral do órgão.">Ápice do Coração</a></li>
+                        <li><a href="#" data-num="7" data-target="veia-interventricular-posterior" data-info="Acompanha a artéria homônima no sulco.">Veia Interventricular Posterior</a></li>
                     </ul>
 
                     <div id="info-panel" class="hidden" style="margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--bg-body); border: 1px solid var(--border); border-left: 4px solid var(--accent);">
@@ -125,31 +135,27 @@
                     </div>
                 </div>
                 
-                <!-- Tab Correlação Clínica (Dinâmica e Redimensionada) -->
+                <!-- Tab Correlação Clínica -->
                 <div id="tab-correlacao-clinica" class="tab-content" style="max-height: 520px; overflow-y: auto; padding-right: 5px;">
                     <div id="correlacao-dinamica-container" style="display: flex; flex-direction: column; gap: 18px;">
-                        
-                        <!-- Card Principal da Correlação (Tamanho e Textos Ampliados) -->
                         <div id="correlacao-card" class="correlacao-card" style="padding: 22px; background: var(--bg-body); border-radius: 12px; border: 1.5px solid var(--border); border-left: 6px solid var(--accent); box-shadow: var(--shadow-premium);">
                             <strong id="correlacao-card-title" style="font-size: 1.05rem; color: var(--text-main); display: block; margin-bottom: 10px;">Nenhuma Estrutura Selecionada</strong>
                             <p id="correlacao-card-text" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">
-                                Selecione uma estrutura na aba de <strong>Estudo</strong> ou clique nas caixas para exibir sua respectiva correlação clínica detalhada aqui.
+                                Selecione uma estrutura na aba de <strong>Estudo</strong> ou toque em um pino para exibir sua respectiva correlação clínica detalhada aqui.
                             </p>
                         </div>
                         
-                        <!-- Local para Colocar/Digitar Informações Personalizadas (Anotações do Usuário) -->
                         <div id="anotacoes-container" class="anotacoes-container hidden" style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;">
                             <label for="anotacoes-texto" style="font-size: 0.85rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 6px;">
                                 Minhas Anotações de Estudo / Informações:
                             </label>
                             <textarea id="anotacoes-texto" rows="5" placeholder="Digite aqui suas próprias observações, anotações ou resumos sobre esta estrutura... (Suas notas são salvas automaticamente)" style="width: 100%; padding: 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 0.85rem; line-height: 1.5; resize: vertical; outline: none; transition: all 0.25s;" oninput="saveCurrentNote()"></textarea>
                         </div>
-                        
                     </div>
                 </div>
             </div>
 
-            <!-- CONTROLES FLASHCARD -->
+            <!-- CONTROLES FLASHCARD DESKTOP -->
             <div id="flashcard-controls" class="hidden">
                 <div class="flashcard-header-row">
                     <h3>Modo Flashcards</h3>
@@ -165,8 +171,31 @@
                 <div id="score-display" class="hidden"></div>
                 <button id="resetBtn" class="btn-action" style="margin-top: 14px; background: var(--bg-body); border: 1px solid var(--border); color: var(--text-main);">Voltar ao Estudo</button>
             </div>
+
+            <!-- FLASHCARDS 1-POR-1 MOBILE (ESTILO DAILY ANATOMY / ANKI) -->
+            <div id="mobile-flashcard-deck" class="hidden"></div>
         </section>
     </main>
+
+    <!-- BARRA INFERIOR FIXA NO CELULAR (ESTILO APP NATIVO) -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navegação principal mobile">
+        <button type="button" class="mbn-btn active" data-nav="estudo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span>Estudo</span>
+        </button>
+        <button type="button" class="mbn-btn" data-nav="clinica">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span>Clínica</span>
+        </button>
+        <button type="button" class="mbn-btn" data-nav="flashcards">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M7 15h10"></path><path d="M7 10h6"></path></svg>
+            <span>Flashcards</span>
+        </button>
+        <a href="face-diafragmatica-simulado.html" class="mbn-btn" data-nav="simulado">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Simulado</span>
+        </a>
+    </nav>
 
     <!-- Warning Modal -->
     <div id="warning-modal" class="modal">
@@ -179,10 +208,12 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
     <script src="../../assets/js/supabase-config.js"></script>
     <script src="../../assets/js/theme-toggle.js"></script>
-    <script src="../../assets/js/tracker.js?v=2.7"></script>
-    <script src="../../assets/js/auth.js?v=2.7"></script>
-    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.7" defer></script>
+    <script src="../../assets/js/tracker.js?v=2.8"></script>
+    <script src="../../assets/js/auth.js?v=2.8"></script>
+    <script src="../../assets/js/janatomy-tour.js?v=2.8"></script>
+    <script src="../../assets/js/face-diafragmatica-interactive.js?v=2.8" defer></script>
 </body>
 </html>

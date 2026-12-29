@@ -368,8 +368,8 @@ const Auth = (function() {
             const isNested = path.includes('/paginas/sist_');
             const isSubfolder = path.includes('/paginas/');
             link.href = isNested
-                ? '../../assets/css/auth-dashboard.css?v=2.7'
-                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=2.7' : 'assets/css/auth-dashboard.css?v=2.7');
+                ? '../../assets/css/auth-dashboard.css?v=2.8'
+                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=2.8' : 'assets/css/auth-dashboard.css?v=2.8');
             document.head.appendChild(link);
         }
     }
