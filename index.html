@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark-mode');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Janatomy • Anatomia Interativa</title>
+    <meta name="description" content="Janatomy — Atlas interativo de anatomia humana com peças reais, correlações clínicas, flashcards ativos e simulados práticos.">
+    <title>Janatomy — Atlas Interativo de Anatomia Humana</title>
     <link rel="icon" type="image/png" href="assets/icones/silhueta.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/theme.css?v=2.8">
-    <link rel="stylesheet" href="assets/css/main.css?v=2.8">
-    <link rel="stylesheet" href="assets/css/index.css?v=2.8">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/theme.css?v=3.0">
+    <link rel="stylesheet" href="assets/css/main.css?v=3.0">
+    <link rel="stylesheet" href="assets/css/index.css?v=3.0">
 </head>
 <body>
 
@@ -21,27 +22,36 @@
                 <img src="assets/icones/silhueta.png" alt="Logo Janatomy">
                 <span>Janatomy</span>
             </a>
-            <button class="btn-theme icon-only-btn" onclick="toggleTheme()" id="themeSwitcher" data-tooltip="Modos" title="Alternar Tema"></button>
+            <button class="btn-theme icon-only-btn" onclick="toggleTheme()" id="themeSwitcher" data-tooltip="Alternar Tema" title="Alternar Tema"></button>
         </div>
     </header>
 
     <main>
         <section class="hero">
-            <span class="hero-badge">Atlas de Anatomia Interativa</span>
-            <h2>Explore a Anatomia na Prática</h2>
-            <p>Estude peças anatômicas reais com marcações interativas, correlações clínicas, flashcards ativos e simulados cronometrados.</p>
-            <div class="hero-highlights">
-                <span class="hero-chip"><span class="hero-chip-dot"></span>Peças anatômicas reais</span>
-                <span class="hero-chip"><span class="hero-chip-dot"></span>Flashcards ativos</span>
-                <span class="hero-chip"><span class="hero-chip-dot"></span>Simulados cronometrados</span>
+            <span class="hero-kicker">Atlas Acadêmico de Anatomia Humana</span>
+            <h2>Anatomia Prática em Peças Reais</h2>
+            <p>Estude estruturas anatômicas com marcações interativas, correlações clínicas aplicadas, revisão ativa por flashcards e simulados práticos cronometrados.</p>
+            <div class="hero-meta-strip">
+                <span class="hero-meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                    Peças anatômicas reais
+                </span>
+                <span class="hero-meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                    Correlação clínica
+                </span>
+                <span class="hero-meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    Simulados práticos
+                </span>
             </div>
         </section>
 
-        <!-- Sistema em Destaque (Disponível agora) -->
-        <section class="featured-section" aria-label="Sistema disponível">
+        <!-- Módulo Disponível -->
+        <section class="featured-section" aria-label="Módulo disponível">
             <div class="section-header">
-                <h3>Disponível agora</h3>
-                <span class="section-count">1 sistema ativo</span>
+                <h3>Módulo Disponível</h3>
+                <span class="section-count">01 / 06</span>
             </div>
 
             <a href="paginas/sist_cardiovascular/menu-cardiovascular.html" class="card featured-system-card">
@@ -50,25 +60,25 @@
                 </div>
                 <div class="featured-body">
                     <div class="featured-top-row">
-                        <span class="status-pill status-live"><span class="status-live-dot"></span>Disponível</span>
+                        <span class="status-pill status-live">Disponível</span>
                     </div>
                     <h4>Sistema Cardiovascular</h4>
-                    <p>Explore as faces do coração, vasos da base, circulação sistêmica e correlações clínicas aplicadas.</p>
+                    <p>Estudo morfológico das faces do coração, vasos da base, drenagem venosa miocárdica e correlações clínicas.</p>
                     <div class="featured-meta">
                         <span class="meta-pill">Face Diafragmática</span>
                         <span class="meta-pill">7 estruturas</span>
-                        <span class="meta-pill">Flashcards + Simulado</span>
+                        <span class="meta-pill">Flashcards · Simulado</span>
                     </div>
                 </div>
-                <div class="featured-cta">Começar a estudar &rarr;</div>
+                <div class="featured-cta">Acessar módulo &rarr;</div>
             </a>
         </section>
 
-        <!-- Próximos Sistemas -->
-        <section class="upcoming-section" aria-label="Próximos sistemas">
+        <!-- Próximos Módulos -->
+        <section class="upcoming-section" aria-label="Próximos módulos">
             <div class="section-header">
-                <h3>Próximos sistemas</h3>
-                <span class="section-count">Em desenvolvimento</span>
+                <h3>Próximos Módulos</h3>
+                <span class="section-count">Em preparação</span>
             </div>
 
             <div class="upcoming-grid">
@@ -131,13 +141,13 @@
     </main>
 
     <footer>
-        <p>&copy; 2026 Janatomy • Anatomia Interativa | Desenvolvido por Pedro Jamir</p>
+        <p>&copy; 2026 Janatomy — Atlas Interativo de Anatomia Humana · Desenvolvido por Pedro Jamir</p>
     </footer>
 
     <script src="assets/js/theme-toggle.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/supabase-config.js"></script>
-    <script src="assets/js/tracker.js?v=2.8"></script>
-    <script src="assets/js/auth.js?v=2.8"></script>
+    <script src="assets/js/tracker.js?v=3.0"></script>
+    <script src="assets/js/auth.js?v=3.0"></script>
 </body>
 </html>

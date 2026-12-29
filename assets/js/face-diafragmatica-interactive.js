@@ -139,17 +139,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const borderPoint = getBorderPoint(x1, y1, rectLocal);
 
-        let lineColor = "#FFFFFF"; 
+        let lineColor = "#FFFFFF";
         if (currentMode === 'study') {
-            lineColor = getComputedStyle(label).borderColor;
+            lineColor = getComputedStyle(label).borderLeftColor;
         } else if (currentMode === 'flashcard') {
-            if (flashInput.classList.contains('correct')) {
-                lineColor = "#10B981"; // Green for correct
-            } else if (flashInput.classList.contains('incorrect')) {
-                lineColor = "#EF4444"; // Red for incorrect
+            if (flashInput && flashInput.classList.contains('correct')) {
+                lineColor = "#059669";
+            } else if (flashInput && flashInput.classList.contains('incorrect')) {
+                lineColor = "#DC2626";
             } else {
-                // If not yet checked, retain the study mode color from the marker's label border
-                lineColor = getComputedStyle(marker.querySelector('.marker-label')).borderColor;
+                lineColor = getComputedStyle(marker.querySelector('.marker-label')).borderLeftColor;
             }
         }
 
@@ -651,9 +650,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (typeof Tracker !== 'undefined') {
             Tracker.recordFlashcardSession(correct, wrong, 'sist_cardiovascular/face-diafragmatica', 'Face Diafragmática (Coração)', structureDetails);
         }
-        const xpEarned = correct * 15;
+        const pctScore = total > 0 ? Math.round((correct / total) * 100) : 0;
         const score = document.getElementById('score-display');
-        score.textContent = `Acertos: ${correct} / ${total} • +${xpEarned} XP`;
+        score.textContent = `Precisão: ${pctScore}% (${correct}/${total})`;
         score.classList.remove('hidden');
     });
 
@@ -1839,19 +1838,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const total = mDeck.length;
         const pctBar = Math.round((mDeckIdx / total) * 100);
-        const xpNow = mDeckCorrect * 20;
 
         mobileFlashDeckEl.innerHTML = `
             <div class="mflash-top">
-                <span class="mflash-counter">Carta ${mDeckIdx + 1} de ${total}</span>
-                <span class="mflash-xp">⚡ +${xpNow} XP</span>
+                <span class="mflash-counter">Item ${mDeckIdx + 1} de ${total}</span>
+                <span class="mflash-xp">${mDeckCorrect} acertos</span>
             </div>
             <div class="mflash-progress-track">
                 <div class="mflash-progress-fill" style="width:${pctBar}%;"></div>
             </div>
             <div class="mflash-mode-switch">
-                <button type="button" class="mflash-mode-btn ${mDeckSubMode === 'type' ? 'active' : ''}" data-sm="type">Digitar</button>
-                <button type="button" class="mflash-mode-btn ${mDeckSubMode === 'anki' ? 'active' : ''}" data-sm="anki">Virar Carta (Anki)</button>
+                <button type="button" class="mflash-mode-btn ${mDeckSubMode === 'type' ? 'active' : ''}" data-sm="type">Digitação</button>
+                <button type="button" class="mflash-mode-btn ${mDeckSubMode === 'anki' ? 'active' : ''}" data-sm="anki">Virar Carta</button>
             </div>
             <div class="mflash-card" id="mflash-card-body"></div>
         `;
@@ -1875,9 +1873,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (mDeckSubMode === 'anki') {
             body.innerHTML = `
-                <p class="mflash-prompt">Qual é a estrutura marcada com <strong>?</strong> na peça acima?</p>
+                <p class="mflash-prompt">Identifique a estrutura assinalada na peça anatômica:</p>
                 <div id="mflash-anki-area">
-                    <button type="button" id="mflash-reveal-btn" class="btn-action btn-primary" style="margin-top:0;">Mostrar Resposta</button>
+                    <button type="button" id="mflash-reveal-btn" class="btn-action btn-primary" style="margin-top:0;">Revelar Estrutura</button>
                 </div>
             `;
             document.getElementById('mflash-reveal-btn').addEventListener('click', () => {
@@ -1889,11 +1887,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         <h4>${escapeMobileHtml(item.name)}</h4>
                         <p>${escapeMobileHtml(item.info)}</p>
                     </div>
-                    <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-align:center;margin:10px 0 6px;">Como você se saiu?</div>
+                    <div style="font-size:0.74rem;font-weight:600;color:var(--text-muted);text-align:center;margin:10px 0 6px;">Autoavaliação</div>
                     <div class="mflash-anki-grade">
-                        <button type="button" class="mflash-grade-btn err" data-grade="err">Errei</button>
-                        <button type="button" class="mflash-grade-btn mid" data-grade="mid">Quase</button>
-                        <button type="button" class="mflash-grade-btn ok" data-grade="ok">Acertei</button>
+                        <button type="button" class="mflash-grade-btn err" data-grade="err">Revisar</button>
+                        <button type="button" class="mflash-grade-btn mid" data-grade="mid">Parcial</button>
+                        <button type="button" class="mflash-grade-btn ok" data-grade="ok">Dominado</button>
                     </div>
                 `;
                 area.querySelectorAll('.mflash-grade-btn').forEach(gBtn => {
@@ -1912,22 +1910,22 @@ document.addEventListener('DOMContentLoaded', function() {
                         setTimeout(() => {
                             mDeckIdx++;
                             renderMobileFlashcardCard();
-                        }, 260);
+                        }, 240);
                     });
                 });
             });
             return;
         }
 
-        // Modo Digitar (com correção inteligente + Dica)
+        // Modo Digitação (com validação inteligente + Dica)
         body.innerHTML = `
-            <p class="mflash-prompt">Qual é a estrutura marcada com <strong>?</strong> na peça?</p>
-            <input type="text" id="mflash-type-input" class="mflash-input" placeholder="Digite o nome (ex: VE, A. marginal...)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <p class="mflash-prompt">Identifique a estrutura assinalada na peça:</p>
+            <input type="text" id="mflash-type-input" class="mflash-input" placeholder="Nome técnico (ex: VE, A. marginal...)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
             <div id="mflash-hint-slot" class="mflash-hint hidden"></div>
             <div id="mflash-feedback-slot" class="hidden"></div>
             <button type="button" id="mflash-check-btn" class="btn-action btn-primary" style="margin-top:0;">Validar Resposta</button>
             <div class="mflash-row-2" id="mflash-sub-actions">
-                <button type="button" id="mflash-hint-btn" class="btn-action btn-hint" style="margin-top:0;padding:11px;">💡 Dica</button>
+                <button type="button" id="mflash-hint-btn" class="btn-action btn-hint" style="margin-top:0;padding:11px;">Dica</button>
                 <button type="button" id="mflash-skip-btn" class="btn-action" style="margin-top:0;padding:11px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-muted);">Pular</button>
             </div>
         `;
@@ -1948,7 +1946,8 @@ document.addEventListener('DOMContentLoaded', function() {
             mDeckAnswered = true;
             inp.disabled = true;
             const userVal = inp.value.trim();
-            const matched = !skipped && checkAnatomyMatch(userVal, item.name);
+            const matchRes = !skipped ? checkAnatomyMatch(userVal, item.name) : { ok: false };
+            const matched = Boolean(matchRes && matchRes.ok);
 
             feedbackSlot.classList.remove('hidden');
             if (matched) {
@@ -1956,17 +1955,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 mDeckStructDetails[item.name] = true;
                 highlightDeckMarker(item.id, 'deck-correct');
                 feedbackSlot.className = 'mflash-feedback correct';
-                feedbackSlot.innerHTML = `✓ Correto! <strong>${escapeMobileHtml(item.name)}</strong> (+20 XP)`;
+                feedbackSlot.innerHTML = `Correto — <strong>${escapeMobileHtml(item.name)}</strong>`;
             } else {
                 mDeckWrong++;
                 mDeckStructDetails[item.name] = false;
                 if (!mDeckWrongItems.some(w => w.id === item.id)) mDeckWrongItems.push(item);
                 highlightDeckMarker(item.id, 'deck-wrong');
                 feedbackSlot.className = 'mflash-feedback wrong';
-                feedbackSlot.innerHTML = `✗ Resposta correta: <strong>${escapeMobileHtml(item.name)}</strong><br><span style="font-weight:600;opacity:0.9;">${escapeMobileHtml(item.info)}</span>`;
+                feedbackSlot.innerHTML = `Gabarito: <strong>${escapeMobileHtml(item.name)}</strong><br><span style="font-weight:500;opacity:0.9;">${escapeMobileHtml(item.info)}</span>`;
             }
 
-            checkBtnMob.textContent = mDeckIdx === mDeck.length - 1 ? 'Ver Resultado' : 'Próxima Carta →';
+            checkBtnMob.textContent = mDeckIdx === mDeck.length - 1 ? 'Ver Resumo' : 'Próximo Item →';
             const subAct = document.getElementById('mflash-sub-actions');
             if (subAct) subAct.classList.add('hidden');
         }
@@ -1986,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (mDeckHintStage === 1) {
                 hintSlot.innerHTML = `<strong>Iniciais:</strong> ${escapeMobileHtml(buildInitialsMask(item.name))}`;
             } else {
-                hintSlot.innerHTML = `<strong>Dica anatômica:</strong> ${escapeMobileHtml(item.info || buildInitialsMask(item.name))}`;
+                hintSlot.innerHTML = `<strong>Referência anatômica:</strong> ${escapeMobileHtml(item.info || buildInitialsMask(item.name))}`;
             }
         });
     }
@@ -1997,7 +1996,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         const total = mDeckCorrect + mDeckWrong;
         const pct = total > 0 ? Math.round((mDeckCorrect / total) * 100) : 0;
-        const xpTotal = mDeckCorrect * 20;
 
         if (!mDeckIsRetry && typeof Tracker !== 'undefined' && total > 0) {
             Tracker.recordFlashcardSession(
@@ -2011,14 +2009,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
         mobileFlashDeckEl.innerHTML = `
             <div class="mflash-summary">
-                <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Baralho Concluído</div>
+                <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Sessão Concluída</div>
                 <div class="mflash-summary-pct">${pct}%</div>
-                <div style="font-size:0.86rem;font-weight:700;color:var(--text-main);margin-bottom:6px;">
-                    ${mDeckCorrect} acertos · ${mDeckWrong} para revisar
+                <div style="font-size:0.84rem;font-weight:600;color:var(--text-main);margin-bottom:16px;">
+                    ${mDeckCorrect} dominadas · ${mDeckWrong} para revisão
                 </div>
-                <div style="font-size:0.8rem;font-weight:800;color:var(--accent);margin-bottom:16px;">⚡ +${xpTotal} XP ganhos</div>
-                ${mDeckWrongItems.length > 0 ? `<button type="button" id="mflash-retry-wrong" class="btn-action btn-primary" style="margin-top:0;">Refazer apenas as erradas (${mDeckWrongItems.length})</button>` : ''}
-                <button type="button" id="mflash-restart-all" class="btn-action btn-secondary-outline" style="margin-top:10px;">Estudar baralho novamente</button>
+                ${mDeckWrongItems.length > 0 ? `<button type="button" id="mflash-retry-wrong" class="btn-action btn-primary" style="margin-top:0;">Revisar incorretas (${mDeckWrongItems.length})</button>` : ''}
+                <button type="button" id="mflash-restart-all" class="btn-action btn-secondary-outline" style="margin-top:10px;">Nova sessão completa</button>
                 <button type="button" id="mflash-back-study" class="btn-action" style="margin-top:10px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-main);">Voltar ao Estudo</button>
             </div>
         `;

@@ -203,39 +203,39 @@ window.JanatomyTour = (function() {
     // Slides prontos reutilizáveis para páginas de Estudo
     const STUDY_MOBILE_SLIDES = [
         {
-            title: 'Caixas Compactas na Peça',
-            description: 'Toque na lista para ativar as caixas em <strong>Crítico</strong>, <strong>Razoável</strong> ou <strong>Domínio</strong>. Arraste qualquer caixa, ajuste com <strong>-A / +A</strong> ou toque em <strong>⤢ Ampliar</strong> para ver a peça de perto!',
+            title: 'Identificação na Peça Real',
+            description: 'Toque nos itens da lista para ativar as marcações por nível de domínio (<strong>Crítico</strong>, <strong>Razoável</strong> ou <strong>Domínio</strong>). Arraste os rótulos ou toque em <strong>Ampliar</strong> para inspecionar os detalhes.',
             visualHtml: `
                 <div class="jguide-modes-demo">
-                    <div class="jguide-mode-row" style="border-left:4px solid #EF4444;"><span>Artéria Marginal Esq.</span><span style="background:rgba(239,68,68,0.14);color:#EF4444;">Crítico</span></div>
-                    <div class="jguide-mode-row" style="border-left:4px solid #F59E0B;"><span>Seio Coronário</span><span style="background:rgba(245,158,11,0.16);color:#D97706;">Razoável</span></div>
-                    <div class="jguide-mode-row" style="border-left:4px solid #10B981;"><span>Ventrículo Esquerdo</span><span style="background:rgba(16,185,129,0.15);color:#10B981;">Domínio</span></div>
+                    <div class="jguide-mode-row" style="border-left:3px solid #DC2626;"><span>Artéria Marginal Esq.</span><span style="background:rgba(220,38,38,0.1);color:#DC2626;">Crítico</span></div>
+                    <div class="jguide-mode-row" style="border-left:3px solid #D97706;"><span>Seio Coronário</span><span style="background:rgba(217,119,6,0.12);color:#D97706;">Razoável</span></div>
+                    <div class="jguide-mode-row" style="border-left:3px solid #059669;"><span>Ventrículo Esquerdo</span><span style="background:rgba(5,150,105,0.1);color:#059669;">Domínio</span></div>
                 </div>
             `
         },
         {
-            title: 'Flashcards 1-por-1 (Anki)',
-            description: 'Toque em <strong>Flashcards</strong> na barra inferior. Uma estrutura pulsa por vez na foto: você pode <strong>digitar com correção inteligente</strong> ou <strong>virar a carta</strong> com uma mão só!',
+            title: 'Revisão Ativa (Flashcards)',
+            description: 'Acesse <strong>Flashcards</strong> na barra inferior. Uma estrutura é destacada por vez na peça: responda por <strong>digitação técnica</strong> ou use o modo <strong>Virar Carta</strong> para autoavaliação.',
             visualHtml: `
                 <div class="jguide-card-demo">
-                    <div class="jguide-card-demo-top"><span>CARTA 1 DE 7</span><span>⚡ +20 XP</span></div>
-                    <div style="font-size:0.82rem;font-weight:800;color:var(--text-main);">Ventrículo Esquerdo</div>
+                    <div class="jguide-card-demo-top"><span>ITEM 1 DE 7</span><span>REVISÃO ATIVA</span></div>
+                    <div style="font-size:0.84rem;font-weight:700;color:var(--text-main);">Ventrículo Esquerdo</div>
                     <div class="jguide-card-demo-pills">
-                        <span class="jguide-pill-mini err">Errei</span>
-                        <span class="jguide-pill-mini mid">Quase</span>
-                        <span class="jguide-pill-mini ok">Acertei</span>
+                        <span class="jguide-pill-mini err">Revisar</span>
+                        <span class="jguide-pill-mini mid">Parcial</span>
+                        <span class="jguide-pill-mini ok">Dominado</span>
                     </div>
                 </div>
             `
         },
         {
-            title: 'Clínica e Simulado na Base',
-            description: 'Use a <strong>barra fixa na base da tela</strong> para alternar instantaneamente entre <strong>Estudo</strong>, <strong>Clínica</strong>, <strong>Flashcards</strong> e <strong>Simulado</strong>.',
+            title: 'Correlação Clínica e Simulado',
+            description: 'Navegue pela barra inferior para consultar a <strong>Correlação Clínica</strong>, registrar anotações individuais ou realizar o <strong>Simulado Prático</strong>.',
             visualHtml: `
                 <div class="jguide-modes-demo">
                     <div class="jguide-mode-row"><span>Prova Prática</span><span>20s · Discursiva</span></div>
                     <div class="jguide-mode-row"><span>Múltipla Escolha</span><span>15s · 4 Opções</span></div>
-                    <div class="jguide-mode-row"><span>Treino Livre</span><span>Sem tempo</span></div>
+                    <div class="jguide-mode-row"><span>Treino Livre</span><span>Sem limite</span></div>
                 </div>
             `
         }
@@ -243,8 +243,8 @@ window.JanatomyTour = (function() {
 
     const SIMULADO_MOBILE_SLIDES = [
         {
-            title: 'Escolha seu Modo de Prova',
-            description: 'Treine em <strong>Prova Prática (20s)</strong>, <strong>Múltipla Escolha</strong> (perfeito para o celular) ou <strong>Treino Livre</strong> sem pressão de tempo.',
+            title: 'Modalidades de Avaliação',
+            description: 'Escolha entre <strong>Prova Prática (20s)</strong>, <strong>Múltipla Escolha</strong> ou <strong>Treino Livre</strong> conforme seu objetivo de revisão.',
             visualHtml: `
                 <div class="jguide-modes-demo">
                     <div class="jguide-mode-row"><span>Prova Prática</span><span>20s · Discursiva</span></div>
@@ -254,23 +254,23 @@ window.JanatomyTour = (function() {
             `
         },
         {
-            title: 'Correção Inteligente',
-            description: 'Na discursiva, acentos, maiúsculas e abreviações comuns (como <strong>A.</strong>, <strong>V.</strong>, <strong>VE</strong>) são aceitos automaticamente.',
+            title: 'Validação Inteligente',
+            description: 'Na modalidade discursiva, acentos, capitalização e abreviações anatômicas padrão (<strong>A.</strong>, <strong>V.</strong>, <strong>VE</strong>) são reconhecidos automaticamente.',
             visualHtml: `
                 <div class="jguide-card-demo">
-                    <div class="jguide-card-demo-top"><span>EXEMPLO ACEITO</span><span>✓ Correto</span></div>
-                    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">Você digitou: <strong>a. marginal esquerda</strong></div>
-                    <div style="font-size:0.82rem;font-weight:800;color:#10B981;">Artéria Marginal Esquerda ✓</div>
+                    <div class="jguide-card-demo-top"><span>NOMENCLATURA ACEITA</span><span>Correto</span></div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Entrada: <strong>a. marginal esquerda</strong></div>
+                    <div style="font-size:0.82rem;font-weight:700;color:#059669;">Artéria Marginal Esquerda</div>
                 </div>
             `
         },
         {
-            title: 'Revisão e Refazer Erradas',
-            description: 'Ao final, toque em qualquer item da revisão para piscar o ponto exato na peça e use <strong>Refazer apenas as erradas</strong> para fixar rápido!',
+            title: 'Revisão Pós-Prova',
+            description: 'Ao concluir, selecione qualquer estrutura na lista para localizar seu ponto na peça e repita apenas os itens incorretos.',
             visualHtml: `
-                <div class="jguide-pins-demo">
-                    <div class="jguide-pin-chip"><div class="jguide-pin-circle green">✓</div><span>Acerto</span></div>
-                    <div class="jguide-pin-chip"><div class="jguide-pin-circle red">✗</div><span>Revisar</span></div>
+                <div class="jguide-modes-demo">
+                    <div class="jguide-mode-row" style="border-left:3px solid #059669;"><span>Seio Coronário</span><span style="background:rgba(5,150,105,0.1);color:#059669;">Correto · 4s</span></div>
+                    <div class="jguide-mode-row" style="border-left:3px solid #DC2626;"><span>Ápice do Coração</span><span style="background:rgba(220,38,38,0.1);color:#DC2626;">Revisar · 12s</span></div>
                 </div>
             `
         }

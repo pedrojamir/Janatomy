@@ -44,35 +44,35 @@ const Auth = (function() {
             level: 2,
             name: 'Esqueleto Estudante',
             minXp: 200,
-            unlockHint: '200 XP'
+            unlockHint: '200 pts'
         },
         {
             id: 'jaleco',
             level: 3,
             name: 'Esqueleto Jaleco',
             minXp: 600,
-            unlockHint: '600 XP'
+            unlockHint: '600 pts'
         },
         {
             id: 'cardio',
             level: 4,
             name: 'Esqueleto Cardio',
             minXp: 1200,
-            unlockHint: '1.200 XP ou 100% Cardio'
+            unlockHint: '1.200 pts ou 100% Cardio'
         },
         {
             id: 'cirurgiao',
             level: 5,
             name: 'Esqueleto Cirurgião',
             minXp: 2200,
-            unlockHint: '2.200 XP'
+            unlockHint: '2.200 pts'
         },
         {
             id: 'mestre',
             level: 6,
             name: 'Mestre Anatomista',
             minXp: 3500,
-            unlockHint: '3.500 XP'
+            unlockHint: '3.500 pts'
         }
     ];
 
@@ -368,8 +368,8 @@ const Auth = (function() {
             const isNested = path.includes('/paginas/sist_');
             const isSubfolder = path.includes('/paginas/');
             link.href = isNested
-                ? '../../assets/css/auth-dashboard.css?v=2.8'
-                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=2.8' : 'assets/css/auth-dashboard.css?v=2.8');
+                ? '../../assets/css/auth-dashboard.css?v=3.0'
+                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=3.0' : 'assets/css/auth-dashboard.css?v=3.0');
             document.head.appendChild(link);
         }
     }
@@ -568,7 +568,7 @@ const Auth = (function() {
                 </div>
                 <div class="user-info-text">
                     <span class="user-name-title">${escapeHtml(userName)}</span>
-                    <span class="user-mat-pill">Nv.${avatarPref.avatar.level} • ${escapeHtml(userMatricula || 'Aluno')}</span>
+                    <span class="user-mat-pill">${escapeHtml(userMatricula || 'Estudante')}</span>
                 </div>
             `;
             dashBtn.onclick = openDashboardModal;
@@ -1116,7 +1116,7 @@ const Auth = (function() {
                         </div>
                         <div class="podium-name">${escapeHtml(student.displayName.split(' ')[0])}</div>
                         <div class="podium-mat">Nv.${student.avatarLevel} • ${escapeHtml(student.displayMat || 'Aluno')}</div>
-                        <div class="podium-score-pill">${student.xpScore.toLocaleString('pt-BR')} XP</div>
+                        <div class="podium-score-pill">${student.xpScore.toLocaleString('pt-BR')} pts</div>
                     </div>
                 `;
             }
@@ -1127,7 +1127,7 @@ const Auth = (function() {
                         ${renderSkeletonSvg('calouro', 38)}
                     </div>
                     <div class="podium-name">Vaga ${rankNum}º</div>
-                    <div class="podium-score-pill">0 XP</div>
+                    <div class="podium-score-pill">0 pts</div>
                 </div>
             `;
         }
@@ -1148,7 +1148,7 @@ const Auth = (function() {
             tableRowsHtml = `
                 <tr>
                     <td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">
-                        Nenhum resultado registrado nesta semana ainda. Faça um simulado para inaugurar o placar!
+                        Nenhum resultado registrado nesta semana ainda. Conclua um simulado para inaugurar a classificação.
                     </td>
                 </tr>
             `;
@@ -1170,10 +1170,10 @@ const Auth = (function() {
                                 </div>
                             </div>
                         </td>
-                        <td><span style="color: #F59E0B; font-weight:800;">${st.avgSecPerQ !== '-' ? `${st.avgSecPerQ}s / q.` : '-'}</span></td>
-                        <td><span style="color: #10B981; font-weight:800;">${st.weeklySimAcc || 0}</span></td>
-                        <td><span style="color: #38BDF8; font-weight:800;">${st.weeklyFlashAcc || 0}</span></td>
-                        <td><strong style="color: var(--accent); font-size:0.92rem;">${st.xpScore.toLocaleString('pt-BR')} XP</strong></td>
+                        <td><span style="color: #D97706; font-weight:700; font-family: var(--font-mono);">${st.avgSecPerQ !== '-' ? `${st.avgSecPerQ}s / q.` : '-'}</span></td>
+                        <td><span style="color: var(--cor-facil); font-weight:700; font-family: var(--font-mono);">${st.weeklySimAcc || 0}</span></td>
+                        <td><span style="color: var(--text-muted); font-weight:700; font-family: var(--font-mono);">${st.weeklyFlashAcc || 0}</span></td>
+                        <td><strong style="color: var(--accent); font-size:0.9rem; font-family: var(--font-mono);">${st.xpScore.toLocaleString('pt-BR')} pts</strong></td>
                     </tr>
                 `;
             });
@@ -1195,10 +1195,10 @@ const Auth = (function() {
                         </span>
                         <div>
                             <strong>Sua posição atual</strong>
-                            <small>Faltam ${xpToTop10.toLocaleString('pt-BR')} XP para entrar no Top 10</small>
+                            <small>Faltam ${xpToTop10.toLocaleString('pt-BR')} pts para entrar no Top 10</small>
                         </div>
                     </div>
-                    <strong style="color: var(--accent); font-size: 0.95rem;">${me.xpScore.toLocaleString('pt-BR')} XP</strong>
+                    <strong style="color: var(--accent); font-size: 0.95rem; font-family: var(--font-mono);">${me.xpScore.toLocaleString('pt-BR')} pts</strong>
                 </div>
             `;
         }
@@ -1211,7 +1211,7 @@ const Auth = (function() {
                 <button class="dash-tab-btn active" onclick="Auth.switchDashboardTab('ranking')">Ranking Semanal</button>
             </div>
             <div class="ranking-meta-bar">
-                <span class="ranking-xp-hint">Simulado: +100 XP/acerto + bônus de agilidade · Flashcard: +15 XP</span>
+                <span class="ranking-xp-hint">Simulado: +100 pts/acerto + bônus de agilidade · Flashcard: +15 pts</span>
                 <span class="ranking-countdown-pill">Reinicia em ${resetIn}</span>
             </div>
             ${podiumHtml}
@@ -1224,7 +1224,7 @@ const Auth = (function() {
                             <th>Velocidade</th>
                             <th>Simulados</th>
                             <th>Flashcards</th>
-                            <th>Pontos XP</th>
+                            <th>Pontuação</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1282,7 +1282,7 @@ const Auth = (function() {
             const span = Math.max(1, nextTier.minXp - currentTierMin);
             xpProgressPct = Math.max(4, Math.min(100, Math.round(((careerXp - currentTierMin) / span) * 100)));
             const missing = Math.max(0, nextTier.minXp - careerXp);
-            xpProgressText = `${careerXp.toLocaleString('pt-BR')} / ${nextTier.minXp.toLocaleString('pt-BR')} XP • Faltam ${missing.toLocaleString('pt-BR')} XP para ${nextTier.name}`;
+            xpProgressText = `${careerXp.toLocaleString('pt-BR')} / ${nextTier.minXp.toLocaleString('pt-BR')} pts · Faltam ${missing.toLocaleString('pt-BR')} pts para ${nextTier.name}`;
         }
 
         // Conquistas / Medalhas
@@ -1293,26 +1293,26 @@ const Auth = (function() {
 
         const badges = [
             {
-                icon: '🩺',
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>',
                 title: 'Primeiro Simulado',
-                hint: 'Complete 1 simulado',
+                hint: 'Complete 1 avaliação prática',
                 unlocked: (stats.simulados.totalDone || 0) >= 1
             },
             {
-                icon: '❤️',
-                title: 'Coração 100%',
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>',
+                title: 'Domínio Cardiovascular',
                 hint: '100% na Face Diafragmática',
                 unlocked: Boolean(isFace100 || (modFace?.bestSimuladoPct === 100))
             },
             {
-                icon: '⚡',
-                title: 'Velocista',
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+                title: 'Precisão Rápida',
                 hint: 'Média ≤ 6s por questão',
                 unlocked: avgSimSec > 0 && avgSimSec <= 6
             },
             {
-                icon: '🔥',
-                title: 'Dedicação',
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>',
+                title: 'Constância de Estudo',
                 hint: '30 min de estudo ativo',
                 unlocked: (stats.studyTimeSeconds || 0) >= 1800
             }
@@ -1323,18 +1323,20 @@ const Auth = (function() {
                 <span class="achievement-icon">${b.icon}</span>
                 <div class="achievement-copy">
                     <span class="achievement-title">${escapeHtml(b.title)}</span>
-                    <span class="achievement-sub">${b.unlocked ? 'Desbloqueada' : escapeHtml(b.hint)}</span>
+                    <span class="achievement-sub">${b.unlocked ? 'Concluído' : escapeHtml(b.hint)}</span>
                 </div>
             </div>
         `).join('');
 
-        // Seletor de Avatar Esqueleto (estilo Khan Academy)
+        const lockSvgSmall = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+        // Seletor de Emblema Anatômico
         const avatarPickerHtml = isAvatarPickerOpen ? `
             <div class="avatar-picker-panel">
                 <div class="avatar-picker-header">
                     <div>
-                        <strong>Escolha seu Esqueleto</strong>
-                        <span>Evolua estudando para desbloquear novos acessórios anatômicos</span>
+                        <strong>Personalizar Emblema Anatômico</strong>
+                        <span>Novos emblemas são liberados conforme seu progresso acadêmico</span>
                     </div>
                     <button type="button" class="avatar-picker-close" onclick="Auth.toggleAvatarPicker()">Fechar</button>
                 </div>
@@ -1350,11 +1352,11 @@ const Auth = (function() {
                                 title="${unlocked ? escapeHtml(av.name) : 'Bloqueado: ' + escapeHtml(av.unlockHint)}">
                                 <div class="avatar-option-circle" style="background: ${avatarPref.bg.grad};">
                                     ${renderSkeletonSvg(av.id, 46)}
-                                    ${!unlocked ? '<span class="avatar-lock-badge">🔒</span>' : ''}
+                                    ${!unlocked ? `<span class="avatar-lock-badge">${lockSvgSmall}</span>` : ''}
                                     ${selected ? '<span class="avatar-check-badge">✓</span>' : ''}
                                 </div>
                                 <span class="avatar-option-name">${escapeHtml(av.name)}</span>
-                                <span class="avatar-option-req">${unlocked ? `Nv. ${av.level}` : `Faltam ${missingXp.toLocaleString('pt-BR')} XP`}</span>
+                                <span class="avatar-option-req">${unlocked ? `Nível ${av.level}` : `Faltam ${missingXp.toLocaleString('pt-BR')} pts`}</span>
                             </button>
                         `;
                     }).join('')}
@@ -1382,18 +1384,18 @@ const Auth = (function() {
                 <button class="dash-tab-btn" onclick="Auth.switchDashboardTab('ranking')">Ranking Semanal</button>
             </div>
 
-            <!-- CARTÃO GAMIFICADO DO ESTUDANTE + AVATAR ESQUELETO -->
+            <!-- CARTÃO DO ESTUDANTE + EMBLEMA ANATÔMICO -->
             <div class="student-profile-card">
-                <button type="button" class="profile-avatar-trigger" onclick="Auth.toggleAvatarPicker()" title="Personalizar seu Esqueleto">
+                <button type="button" class="profile-avatar-trigger" onclick="Auth.toggleAvatarPicker()" title="Personalizar emblema">
                     <div class="profile-avatar-circle" style="background: ${avatarPref.bg.grad};">
                         ${renderSkeletonSvg(avatarPref.avatar.id, 62)}
                     </div>
-                    <span class="profile-avatar-edit">Trocar</span>
+                    <span class="profile-avatar-edit">Editar</span>
                 </button>
                 <div class="profile-main-info">
                     <div class="profile-top-line">
-                        <span class="profile-level-pill">Nv. ${avatarPref.avatar.level} • ${escapeHtml(avatarPref.avatar.name)}</span>
-                        <span class="profile-mat-text">Mat: ${escapeHtml(userMatricula)}</span>
+                        <span class="profile-level-pill">Nível ${avatarPref.avatar.level} · ${escapeHtml(avatarPref.avatar.name)}</span>
+                        <span class="profile-mat-text">Matrícula: ${escapeHtml(userMatricula)}</span>
                     </div>
                     <div class="profile-user-name">${escapeHtml(userName)}</div>
                     <div class="xp-bar-wrapper">
@@ -1409,7 +1411,7 @@ const Auth = (function() {
 
             <div class="dash-metrics-grid dash-metrics-4">
                 <div class="metric-box">
-                    <span class="metric-title">XP Total</span>
+                    <span class="metric-title">Índice Acadêmico</span>
                     <span class="metric-value">${careerXp.toLocaleString('pt-BR')}</span>
                     <span class="metric-sub">Nível ${avatarPref.avatar.level} de ${SKELETON_AVATARS.length}</span>
                 </div>
@@ -1421,20 +1423,20 @@ const Auth = (function() {
                 <div class="metric-box">
                     <span class="metric-title">Flashcards</span>
                     <span class="metric-value">${flashPct}%</span>
-                    <span class="metric-sub" style="color: ${flashPct >= 70 ? '#10B981' : 'var(--accent)'}">${stats.flashcards.totalCorrect} acertos (${stats.flashcards.totalUsed} usos)</span>
+                    <span class="metric-sub" style="color: ${flashPct >= 70 ? 'var(--cor-facil)' : 'var(--accent)'}">${stats.flashcards.totalCorrect} acertos (${stats.flashcards.totalUsed} sessões)</span>
                 </div>
                 <div class="metric-box">
                     <span class="metric-title">Simulados</span>
                     <span class="metric-value">${simPct}%</span>
-                    <span class="metric-sub" style="color: ${simPct >= 70 ? '#10B981' : 'var(--accent)'}">${stats.simulados.totalDone} feitos (${stats.simulados.totalCorrect} acertos)</span>
+                    <span class="metric-sub" style="color: ${simPct >= 70 ? 'var(--cor-facil)' : 'var(--accent)'}">${stats.simulados.totalDone} realizados (${stats.simulados.totalCorrect} acertos)</span>
                 </div>
             </div>
 
-            <!-- CONQUISTAS / MEDALHAS -->
+            <!-- MARCOS DE ESTUDO -->
             <div class="achievements-section">
                 <div class="achievements-header">
-                    <h4>Conquistas</h4>
-                    <span>${badges.filter(b => b.unlocked).length} de ${badges.length} desbloqueadas</span>
+                    <h4>Marcos de Estudo</h4>
+                    <span>${badges.filter(b => b.unlocked).length} de ${badges.length} concluídos</span>
                 </div>
                 <div class="achievements-grid">
                     ${badgesHtml}
@@ -1515,8 +1517,8 @@ const Auth = (function() {
             if (typeof Chart === 'undefined') return;
 
             const isDark = document.body.classList.contains('dark-mode');
-            const accentColor = isDark ? '#FF5252' : '#20B2AA';
-            const accentBg = isDark ? 'rgba(255, 82, 82, 0.25)' : 'rgba(32, 178, 170, 0.25)';
+            const accentColor = isDark ? '#E11D48' : '#0F766E';
+            const accentBg = isDark ? 'rgba(225, 29, 72, 0.22)' : 'rgba(15, 118, 110, 0.18)';
             const textColor = isDark ? '#94A3B8' : '#64748B';
             const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
 

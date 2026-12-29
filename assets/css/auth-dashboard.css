@@ -1,75 +1,56 @@
 /* ==========================================
-   ESTILOS PARA AUTH, LOGIN & DASHBOARD DE DESEMPENHO
+   ESTILOS PARA AUTH, LOGIN & DASHBOARD ACADÊMICO (v3.0)
    ========================================== */
 
-/* --- BOTÕES DO CABEÇALHO E PERFIL (DESEMPENHO) --- */
 .user-menu-container {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .btn-auth {
     border: none;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: var(--transition, all 0.2s ease);
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     outline: none;
 }
 
-/* BOTÃO DE DESEMPENHO DO ESTUDANTE (ESTILO ULTRA PREMIUM) */
+/* BOTÃO DE PERFIL DO ESTUDANTE (CLÍNICO E SÓBRIO) */
 .btn-desempenho {
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    border-radius: 30px;
-    padding: 6px 16px 6px 8px;
-    color: white;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    background: var(--bg-body, #F6F8FA);
+    border: 1px solid var(--border, #E2E8F0);
+    border-radius: 999px;
+    padding: 4px 12px 4px 5px;
+    color: var(--text-main, #0F172A);
+    box-shadow: none;
     position: relative;
-    overflow: hidden;
-}
-
-.btn-desempenho::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-    transition: left 0.6s ease;
-}
-
-.btn-desempenho:hover::before {
-    left: 140%;
 }
 
 .btn-desempenho:hover {
-    transform: translateY(-2px) scale(1.02);
-    background: rgba(255, 255, 255, 0.28);
-    border-color: rgba(255, 255, 255, 0.6);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    background: var(--bg-secondary, #F1F5F9);
+    border-color: var(--border-strong, #CBD5E1);
 }
 
 .user-avatar-badge {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #20B2AA, #17a2b8);
+    background: var(--accent, #0F766E);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    font-size: 1rem;
+    font-size: 0.85rem;
+    flex-shrink: 0;
 }
 
 .user-avatar-initial {
-    font-weight: 800;
-    font-size: 0.95rem;
+    font-weight: 700;
+    font-size: 0.82rem;
     color: #FFFFFF;
 }
 
@@ -77,12 +58,11 @@
     position: absolute;
     bottom: -1px;
     right: -1px;
-    width: 10px;
-    height: 10px;
-    background: #10B981;
-    border: 2px solid white;
+    width: 8px;
+    height: 8px;
+    background: var(--cor-facil, #059669);
+    border: 2px solid var(--bg-header, #FFFFFF);
     border-radius: 50%;
-    box-shadow: 0 0 6px #10B981;
 }
 
 .user-info-text {
@@ -93,58 +73,53 @@
 }
 
 .user-name-title {
-    font-weight: 800;
-    font-size: 0.85rem;
-    color: #FFFFFF;
-    letter-spacing: -0.2px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--text-main, #0F172A);
+    letter-spacing: -0.01em;
 }
 
 .user-mat-pill {
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.9);
-    background: rgba(0, 0, 0, 0.2);
-    padding: 2px 8px;
-    border-radius: 10px;
-    margin-top: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--text-muted, #526071);
+    background: transparent;
+    padding: 0;
+    margin-top: 1px;
 }
 
 /* BOTÃO DE LOGOUT */
 .btn-logout {
-    background: rgba(239, 68, 68, 0.2);
-    border: 1.5px solid rgba(239, 68, 68, 0.4);
-    color: white;
-    padding: 8px 14px;
-    border-radius: 20px;
+    background: transparent;
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    color: var(--cor-dificil, #DC2626);
+    padding: 6px 12px;
+    border-radius: 8px;
     font-size: 0.78rem;
-    font-weight: 700;
-    backdrop-filter: blur(10px);
+    font-weight: 600;
 }
 
 .btn-logout:hover {
-    background: rgba(239, 68, 68, 0.85);
-    border-color: #EF4444;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+    background: var(--cor-dificil, #DC2626);
+    border-color: var(--cor-dificil, #DC2626);
+    color: #FFFFFF;
 }
 
-/* BOTÃO DE LOGIN / CADASTRO QUANDO DESLOGADO */
+/* BOTÃO DE LOGIN / CADASTRO */
 .btn-login-trigger {
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(12px);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    color: white;
-    padding: 8px 18px;
-    border-radius: 24px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    background: var(--accent, #0F766E);
+    border: 1px solid var(--accent, #0F766E);
+    color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
 .btn-login-trigger:hover {
-    background: rgba(255, 255, 255, 0.32);
-    border-color: rgba(255, 255, 255, 0.6);
-    transform: translateY(-2px);
+    background: var(--accent-hover, #115E59);
+    border-color: var(--accent-hover, #115E59);
 }
 
 /* --- MODAIS DE AUTH E DASHBOARD --- */
@@ -1082,8 +1057,27 @@ body.dark-mode .dash-tab-btn.active {
 }
 
 .achievement-icon {
-    font-size: 1.35rem;
-    line-height: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--bg-body);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.achievement-pill.unlocked .achievement-icon {
+    color: var(--cor-facil, #059669);
+    border-color: rgba(5, 150, 105, 0.35);
+    background: rgba(5, 150, 105, 0.08);
+}
+
+.achievement-icon svg {
+    width: 17px;
+    height: 17px;
 }
 
 .achievement-copy {

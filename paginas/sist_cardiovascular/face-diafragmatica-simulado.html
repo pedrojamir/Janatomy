@@ -8,50 +8,29 @@
     <link rel="icon" type="image/png" href="../../assets/icones/silhueta.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=2.8">
-    <link rel="stylesheet" href="../../assets/css/main.css?v=2.8">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=3.0">
+    <link rel="stylesheet" href="../../assets/css/main.css?v=3.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
-    <link rel="stylesheet" href="../../assets/css/janatomy-tour.css?v=2.8">
+    <link rel="stylesheet" href="../../assets/css/janatomy-tour.css?v=3.0">
     <style>
-        /* --- DESIGN SYSTEM & TOKENS --- */
+        /* --- TOKENS ESPECÍFICOS DO SIMULADO (herda theme.css e main.css) --- */
         :root {
-            --bg-body: #F8FAFC;
-            --bg-card: #FFFFFF;
-            --bg-viewer: radial-gradient(circle, #F8FAFC 0%, #E2E8F0 100%);
-            --text-main: #1E293B;
-            --text-muted: #64748B;
-            --accent: #20B2AA; /* LightSeaGreen */
-            --accent-gradient: linear-gradient(135deg, #20B2AA, #17a2b8);
-            --accent-soft: rgba(32, 178, 170, 0.1);
-            --border: #E2E8F0;
-            --radius: 16px;
-            --shadow-premium: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            
-            --cor-erro: #EF4444; 
-            --cor-acerto: #10B981;
-            --cor-timer-bg: #0F172A;
+            --bg-viewer: #EEF2F6;
+            --cor-erro: var(--cor-dificil, #DC2626);
+            --cor-acerto: var(--cor-facil, #059669);
+            --cor-timer-bg: #0D1117;
         }
 
-        body.dark-mode {
-            --bg-body: #0F172A;
-            --bg-card: #1E293B;
-            --bg-viewer: radial-gradient(circle, #1E293B 0%, #0F172A 100%);
-            --text-main: #F1F5F9;
-            --text-muted: #94A3B8;
-            --accent: #FF5252; /* Vibrant Red */
-            --accent-gradient: linear-gradient(135deg, #FF5252, #D32F2F);
-            --accent-soft: rgba(255, 82, 82, 0.15);
-            --border: #334155;
-            --shadow-premium: 0 15px 35px rgba(0, 0, 0, 0.3);
+        body.dark-mode,
+        html.dark-mode {
+            --bg-viewer: #0B0F14;
         }
 
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: 'Karla', sans-serif;
+            font-family: var(--font-sans, 'Inter', sans-serif);
             background-color: var(--bg-body);
             color: var(--text-main);
             display: flex;
@@ -60,22 +39,7 @@
             overflow: hidden;
         }
 
-        /* --- CABEÇALHO --- */
-        header {
-            background: var(--accent-gradient);
-            padding: 0.8rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: white;
-            z-index: 100;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .header-left { display: flex; align-items: center; gap: 15px; }
-        header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.5px; }
-        .back-btn { color: white; text-decoration: none; font-size: 1.5rem; transition: var(--transition); line-height: 1; }
-        .back-btn:hover { transform: translateX(-5px); }
+        .header-left { display: flex; align-items: center; gap: 10px; }
 
         /* --- CONTEÚDO --- */
         main {
@@ -624,9 +588,9 @@
             position: absolute;
             width: 24px; height: 24px;
             border-radius: 50%;
-            background: rgba(32, 178, 170, 0.4);
-            border: 2px solid #20B2AA;
-            box-shadow: 0 0 10px rgba(32, 178, 170, 0.6);
+            background: var(--accent-soft);
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px var(--accent-soft);
             pointer-events: none;
             z-index: 10002;
             transition: top 0.9s cubic-bezier(0.25, 1, 0.5, 1), left 0.9s cubic-bezier(0.25, 1, 0.5, 1);
@@ -651,7 +615,7 @@
 
         .virtual-ripple {
             position: absolute;
-            border: 2px solid #20B2AA;
+            border: 2px solid var(--accent);
             border-radius: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
@@ -684,8 +648,8 @@
     <header>
         <div class="header-left">
             <a href="face-diafragmatica.html" class="back-btn" title="Voltar ao Estudo">&larr;</a>
-            <button class="btn-theme icon-only-btn" id="tourStartBtn" data-tooltip="Como funciona?" title="Como Funciona? (Guia Interativo)"></button>
-            <button class="btn-theme icon-only-btn" id="themeSwitcher" onclick="toggleTheme()" data-tooltip="Modos" title="Alternar Modo"></button>
+            <button class="btn-theme icon-only-btn" id="tourStartBtn" data-tooltip="Guia de uso" title="Guia de uso"></button>
+            <button class="btn-theme icon-only-btn" id="themeSwitcher" onclick="toggleTheme()" data-tooltip="Alternar Tema" title="Alternar Tema"></button>
         </div>
     </header>
 
@@ -1103,9 +1067,9 @@
                 document.getElementById('donut-fill').style.strokeDasharray = `${pct} 100`;
 
                 document.getElementById('review-stats-strip').innerHTML = `
-                    <span>⏱️ Média: ${avgSec}s/questão</span>
-                    <span>•</span>
-                    <span>⚡ +${earnedXp} XP</span>
+                    <span>Média: ${avgSec}s/questão</span>
+                    <span>·</span>
+                    <span>Tempo total: ${totalElapsedSeconds}s</span>
                 `;
 
                 if (!isRetryRound) {
@@ -1398,7 +1362,7 @@
                 document.getElementById('txt-wrong').textContent = mockHistory.length - corrects;
                 document.getElementById('final-pct').textContent = pct + '%';
                 document.getElementById('donut-fill').style.strokeDasharray = `${pct} 100`;
-                document.getElementById('review-stats-strip').innerHTML = '<span>⏱️ Média: 7.0s/questão</span><span>•</span><span>⚡ +60 XP</span>';
+                document.getElementById('review-stats-strip').innerHTML = '<span>Média: 7.0s/questão</span><span>·</span><span>Tempo total: 28s</span>';
                 document.getElementById('msg-feedback').textContent = 'Muito bom! Quase gabaritou — falta pouco para dominar esta vista.';
                 btnRetryWrongSim.style.display = 'flex';
                 btnRetryWrongSim.textContent = 'Refazer apenas as erradas (1)';
@@ -1655,8 +1619,8 @@
     <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
     <script src="../../assets/js/supabase-config.js"></script>
     <script src="../../assets/js/theme-toggle.js"></script>
-    <script src="../../assets/js/tracker.js?v=2.8"></script>
-    <script src="../../assets/js/auth.js?v=2.8"></script>
-    <script src="../../assets/js/janatomy-tour.js?v=2.8"></script>
+    <script src="../../assets/js/tracker.js?v=3.0"></script>
+    <script src="../../assets/js/auth.js?v=3.0"></script>
+    <script src="../../assets/js/janatomy-tour.js?v=3.0"></script>
 </body>
 </html>
