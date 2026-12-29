@@ -6,8 +6,32 @@ document.addEventListener('DOMContentLoaded', function() {
     const svg = document.getElementById('lines-svg');
     const labelTransforms = {};
     const clickCounts = {};
-    let currentFontSize = 12;
+    let currentFontSize = window.innerWidth <= 768 ? 9.5 : 12;
     let currentMode = 'study';
+
+    const MOBILE_DEFAULT_OFFSETS = {
+        'auricula-esquerda': { x: -78, y: -42 },
+        'arteria-marginal-esquerda': { x: -78, y: 12 },
+        'ramos-ventriculares-posteriores': { x: -84, y: 58 },
+        'apice-do-coracao': { x: -80, y: -12 },
+        'seio-coronario': { x: 16, y: -44 },
+        'veia-interventricular-posterior': { x: 14, y: -4 },
+        'ventriculo-esquerdo': { x: 24, y: 26 }
+    };
+
+    function applyLabelSizeStyles(label) {
+        if (!label) return;
+        const isMob = window.innerWidth <= 768;
+        label.style.fontSize = currentFontSize + 'px';
+        label.style.lineHeight = isMob ? '1.18' : '1.4';
+        const padV = isMob
+            ? Math.max(2, Math.round(currentFontSize * 0.32))
+            : Math.max(5, Math.round(currentFontSize * 0.65));
+        const padH = isMob
+            ? Math.max(5, Math.round(currentFontSize * 0.65))
+            : Math.max(10, Math.round(currentFontSize * 1.15));
+        label.style.padding = `${padV}px ${padH}px`;
+    }
 
     function initialize() {
         const isMobileInit = window.innerWidth <= 768;
@@ -16,35 +40,29 @@ document.addEventListener('DOMContentLoaded', function() {
             m.style.left = m.dataset.left + '%';
             if (!labelTransforms[m.id]) {
                 if (isMobileInit) {
-                    const leftPct = parseFloat(m.dataset.left || '50');
-                    const topPct = parseFloat(m.dataset.top || '50');
-                    labelTransforms[m.id] = {
-                        x: leftPct > 55 ? -130 : 18,
-                        y: topPct < 35 ? 20 : -38
-                    };
+                    if (MOBILE_DEFAULT_OFFSETS[m.id]) {
+                        labelTransforms[m.id] = { ...MOBILE_DEFAULT_OFFSETS[m.id] };
+                    } else {
+                        const leftPct = parseFloat(m.dataset.left || '50');
+                        labelTransforms[m.id] = { x: leftPct > 50 ? 16 : -78, y: -24 };
+                    }
                 } else {
                     labelTransforms[m.id] = { x: 50, y: -45 };
                 }
             }
             updateLabelPosition(m.id);
             const label = m.querySelector('.marker-label');
-            if (label) {
-                label.style.lineHeight = '1.4';
-                label.style.fontSize = currentFontSize + 'px';
-                const padV = Math.max(5, Math.round(currentFontSize * 0.65));
-                const padH = Math.max(10, Math.round(currentFontSize * 1.15));
-                label.style.padding = `${padV}px ${padH}px`;
-            }
+            applyLabelSizeStyles(label);
                         
-                        // --- ATIVAÇÃO DOS EFEITOS DE HOVER ---
-                        label.addEventListener('pointerenter', () => m.classList.add('highlight'));
-                        label.addEventListener('pointerleave', () => m.classList.remove('highlight'));
-                        
-                        label.addEventListener('pointerdown', startDrag);
+            // --- ATIVAÇÃO DOS EFEITOS DE HOVER ---
+            label.addEventListener('pointerenter', () => m.classList.add('highlight'));
+            label.addEventListener('pointerleave', () => m.classList.remove('highlight'));
+            label.addEventListener('pointerdown', startDrag);
+
             if (!document.getElementById('line-' + m.id)) {
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                 line.id = 'line-' + m.id;
-                line.setAttribute('stroke-width', '2.5');
+                line.setAttribute('stroke-width', isMobileInit ? '1.6' : '2.5');
                 line.style.opacity = '0';
                 svg.appendChild(line);
             }
@@ -708,13 +726,9 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     window.adjustFontSize = (delta) => {
-        currentFontSize = Math.max(10, Math.min(22, currentFontSize + delta));
-        document.querySelectorAll('.marker-label').forEach(l => {
-            l.style.fontSize = currentFontSize + 'px';
-            const padV = Math.max(5, Math.round(currentFontSize * 0.65));
-            const padH = Math.max(10, Math.round(currentFontSize * 1.15));
-            l.style.padding = `${padV}px ${padH}px`;
-        });
+        const minSize = window.innerWidth <= 768 ? 7.5 : 10;
+        currentFontSize = Math.max(minSize, Math.min(22, currentFontSize + delta));
+        document.querySelectorAll('.marker-label').forEach(l => applyLabelSizeStyles(l));
         updateAllLines();
     };
 
@@ -1665,14 +1679,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ==========================================
-    // EXPERIÊNCIA NATIVA MOBILE (PINOS 1-7, FLASHCARDS 1-POR-1 ANKI, BOTTOM NAV)
+    // EXPERIÊNCIA NATIVA MOBILE (CAIXAS COMPACTAS, AMPLIAR IMAGEM, FLASHCARDS 1-POR-1, BOTTOM NAV)
     // ==========================================
-    let mobilePinsEnabled = window.innerWidth <= 768;
-    const pinModeToggleBtn = document.getElementById('pinModeToggleBtn');
-    const mobilePinBanner = document.getElementById('mobile-pin-banner');
-    const mpbNum = document.getElementById('mpb-num');
-    const mpbName = document.getElementById('mpb-name');
-    const mpbClinicBtn = document.getElementById('mpb-clinic-btn');
+    const imageExpandBtn = document.getElementById('imageExpandBtn');
     const mobileFlashDeckEl = document.getElementById('mobile-flashcard-deck');
     const mobileBottomNav = document.getElementById('mobile-bottom-nav');
 
@@ -1682,84 +1691,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }[c]));
     }
 
-    function applyMobilePinsMode() {
-        const isMob = window.innerWidth <= 768;
-        if (isMob && mobilePinsEnabled && !document.body.classList.contains('mobile-flash-deck-active')) {
-            document.body.classList.add('mobile-pins-mode');
-            if (pinModeToggleBtn) pinModeToggleBtn.textContent = 'Aa · Ver nomes';
-        } else {
-            document.body.classList.remove('mobile-pins-mode');
-            if (pinModeToggleBtn) pinModeToggleBtn.textContent = '123 · Pinos';
-            if (mobilePinBanner) mobilePinBanner.classList.add('hidden');
-            updateAllLines();
-        }
-    }
-
-    function focusMobilePin(markerId) {
-        if (window.innerWidth > 768 || !mobilePinsEnabled) return;
-        document.querySelectorAll('.marker.pin-focused').forEach(el => el.classList.remove('pin-focused'));
-        const marker = document.getElementById(markerId);
-        const link = document.querySelector(`.checklist a[data-target="${markerId}"]`);
-        if (!marker || !link) return;
-
-        marker.classList.add('pin-focused');
-        const num = marker.dataset.num || link.dataset.num || '';
-        const name = marker.querySelector('.marker-label')?.textContent.trim() || '';
-        if (mpbNum) mpbNum.textContent = num;
-        if (mpbName) mpbName.textContent = name;
-        if (mobilePinBanner) mobilePinBanner.classList.remove('hidden');
-
-        window.updateClinicalCorrelation(markerId);
-    }
-
-    // Injeta os números (1 a 7) nas linhas do checklist e vincula toque direto nos pinos
-    function initMobilePinsAndNav() {
-        document.querySelectorAll('.checklist a[data-num]').forEach(link => {
-            if (!link.querySelector('.checklist-num-badge')) {
-                const badge = document.createElement('span');
-                badge.className = 'checklist-num-badge';
-                badge.textContent = link.dataset.num;
-                link.insertBefore(badge, link.firstChild);
-            }
-            link.addEventListener('click', () => {
-                if (window.innerWidth <= 768 && mobilePinsEnabled) {
-                    setTimeout(() => focusMobilePin(link.dataset.target), 10);
-                }
-            });
-        });
-
-        document.querySelectorAll('.marker').forEach(marker => {
-            const dot = marker.querySelector('.marker-dot');
-            if (!dot) return;
-            dot.addEventListener('click', (e) => {
-                if (window.innerWidth > 768 || !mobilePinsEnabled || currentMode === 'flashcard') return;
-                e.stopPropagation();
-                focusMobilePin(marker.id);
-                const link = document.querySelector(`.checklist a[data-target="${marker.id}"]`);
-                if (link) {
-                    // Destaca a estrutura e exibe o painel de informação abaixo
-                    const infoPanel = document.getElementById('info-panel');
-                    const infoTitle = document.getElementById('info-title');
-                    const infoText = document.getElementById('info-text');
-                    if (infoPanel && infoTitle && infoText) {
-                        infoTitle.textContent = marker.querySelector('.marker-label')?.textContent.trim() || '';
-                        infoText.textContent = link.dataset.info || '';
-                        infoPanel.classList.remove('hidden');
-                    }
-                }
-            });
-        });
-
-        if (pinModeToggleBtn) {
-            pinModeToggleBtn.addEventListener('click', () => {
-                mobilePinsEnabled = !mobilePinsEnabled;
-                applyMobilePinsMode();
-            });
-        }
-
-        if (mpbClinicBtn) {
-            mpbClinicBtn.addEventListener('click', () => {
-                switchMobileNav('clinica');
+    function initMobileNavAndExpand() {
+        if (imageExpandBtn) {
+            imageExpandBtn.addEventListener('click', () => {
+                const expanded = document.body.classList.toggle('mobile-image-expanded');
+                imageExpandBtn.textContent = expanded ? '⤡ Reduzir' : '⤢ Ampliar';
+                // Atualiza as linhas SVG durante e após a animação de altura
+                setTimeout(updateAllLines, 80);
+                setTimeout(updateAllLines, 280);
             });
         }
 
@@ -1771,8 +1710,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
         }
-
-        applyMobilePinsMode();
     }
 
     function setBottomNavActive(navKey) {
@@ -1851,7 +1788,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         currentMode = 'flashcard';
         document.body.classList.add('mobile-flash-deck-active');
-        document.body.classList.remove('mobile-pins-mode');
         document.getElementById('tabs-wrapper').classList.add('hidden');
         document.getElementById('flashcard-controls').classList.add('hidden');
         if (mobileFlashDeckEl) mobileFlashDeckEl.classList.remove('hidden');
@@ -1873,7 +1809,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         document.getElementById('flashcard-controls').classList.add('hidden');
         document.getElementById('tabs-wrapper').classList.remove('hidden');
-        applyMobilePinsMode();
+        updateAllLines();
     }
 
     function highlightDeckMarker(markerId, stateClass = '') {
@@ -2093,11 +2029,10 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('mflash-back-study').addEventListener('click', () => switchMobileNav('estudo'));
     }
 
-    initMobilePinsAndNav();
+    initMobileNavAndExpand();
 
     if (mainImage.complete && mainImage.naturalWidth > 0) initialize(); else mainImage.onload = initialize;
     window.addEventListener('resize', () => {
-        applyMobilePinsMode();
         updateAllLines();
     });
 });

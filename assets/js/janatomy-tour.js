@@ -203,13 +203,13 @@ window.JanatomyTour = (function() {
     // Slides prontos reutilizáveis para páginas de Estudo
     const STUDY_MOBILE_SLIDES = [
         {
-            title: 'Pinos Numerados na Peça',
-            description: 'Toque nos <strong>pinos 1 a 7</strong> ou na lista para classificar seu domínio em <strong>Crítico</strong>, <strong>Razoável</strong> ou <strong>Domínio</strong>. Use o botão <strong>123 / Nomes</strong> se quiser ver os rótulos completos.',
+            title: 'Caixas Compactas na Peça',
+            description: 'Toque na lista para ativar as caixas em <strong>Crítico</strong>, <strong>Razoável</strong> ou <strong>Domínio</strong>. Arraste qualquer caixa, ajuste com <strong>-A / +A</strong> ou toque em <strong>⤢ Ampliar</strong> para ver a peça de perto!',
             visualHtml: `
-                <div class="jguide-pins-demo">
-                    <div class="jguide-pin-chip"><div class="jguide-pin-circle red">1</div><span>Crítico</span></div>
-                    <div class="jguide-pin-chip"><div class="jguide-pin-circle yellow">2</div><span>Razoável</span></div>
-                    <div class="jguide-pin-chip"><div class="jguide-pin-circle green">3</div><span>Domínio</span></div>
+                <div class="jguide-modes-demo">
+                    <div class="jguide-mode-row" style="border-left:4px solid #EF4444;"><span>Artéria Marginal Esq.</span><span style="background:rgba(239,68,68,0.14);color:#EF4444;">Crítico</span></div>
+                    <div class="jguide-mode-row" style="border-left:4px solid #F59E0B;"><span>Seio Coronário</span><span style="background:rgba(245,158,11,0.16);color:#D97706;">Razoável</span></div>
+                    <div class="jguide-mode-row" style="border-left:4px solid #10B981;"><span>Ventrículo Esquerdo</span><span style="background:rgba(16,185,129,0.15);color:#10B981;">Domínio</span></div>
                 </div>
             `
         },
