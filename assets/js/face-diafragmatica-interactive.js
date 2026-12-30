@@ -1591,6 +1591,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
+    const MODULE_KEY = 'sist_cardiovascular/face-diafragmatica';
+
     window.updateClinicalCorrelation = (id) => {
         const card = document.getElementById('correlacao-card');
         const cardTitle = document.getElementById('correlacao-card-title');
@@ -1608,11 +1610,14 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (notesContainer && notesText) {
                 notesContainer.classList.remove('hidden');
-                notesText.value = localStorage.getItem('note-' + id) || '';
+                const cloudNote = (typeof Tracker !== 'undefined' && Tracker.getNote)
+                    ? Tracker.getNote(id, MODULE_KEY)
+                    : '';
+                notesText.value = cloudNote || localStorage.getItem('note-' + id) || '';
             }
         } else {
             cardTitle.textContent = 'Nenhuma Estrutura Selecionada';
-            cardText.innerHTML = 'Selecione uma estrutura na aba de <strong>Estudo</strong> ou toque em um pino para exibir sua respectiva correlação clínica detalhada aqui.';
+            cardText.innerHTML = 'Selecione uma estrutura na aba de <strong>Estudo</strong> ou toque em uma estrutura para exibir sua correlação clínica detalhada aqui.';
             if (notesContainer) {
                 notesContainer.classList.add('hidden');
             }
@@ -1623,6 +1628,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const notesText = document.getElementById('anotacoes-texto');
         if (lastSelectedStructureId && notesText) {
             localStorage.setItem('note-' + lastSelectedStructureId, notesText.value);
+            if (typeof Tracker !== 'undefined' && Tracker.saveNote) {
+                Tracker.saveNote(lastSelectedStructureId, notesText.value, MODULE_KEY, 'Face Diafragmática');
+            }
         }
     };
 
@@ -1646,36 +1654,55 @@ document.addEventListener('DOMContentLoaded', function() {
         const card = document.getElementById('last-simulado-card');
         if (!card) return;
 
-        const rawData = localStorage.getItem('simulado-last-score');
-        if (rawData) {
-            try {
-                const data = JSON.parse(rawData);
-                document.getElementById('last-simulado-date').textContent = data.date || '';
-                document.getElementById('last-simulado-pct').textContent = data.pct + '%';
-                document.getElementById('last-simulado-corrects').textContent = data.corrects;
-                document.getElementById('last-simulado-wrongs').textContent = data.wrongs;
-                document.getElementById('last-simulado-badge').textContent = data.pct + '%';
-                
-                const badge = document.getElementById('last-simulado-badge');
-                if (data.pct < 40) {
-                    badge.style.borderColor = 'var(--cor-dificil)';
-                    badge.style.color = 'var(--cor-dificil)';
-                } else if (data.pct < 70) {
-                    badge.style.borderColor = 'var(--cor-razoavel)';
-                    badge.style.color = 'var(--cor-razoavel)';
-                } else {
-                    badge.style.borderColor = 'var(--cor-facil)';
-                    badge.style.color = 'var(--cor-facil)';
-                }
+        let data = null;
+        if (typeof Tracker !== 'undefined' && Tracker.getLastSimulado) {
+            data = Tracker.getLastSimulado(MODULE_KEY);
+        }
 
-                card.classList.remove('hidden');
-            } catch (e) {
-                console.error("Erro ao analisar pontuação anterior do simulado:", e);
+        if (!data) {
+            const rawData = localStorage.getItem('simulado-last-score');
+            if (rawData) {
+                try {
+                    data = JSON.parse(rawData);
+                } catch (e) {
+                    console.error("Erro ao analisar pontuação anterior do simulado:", e);
+                }
             }
+        }
+
+        if (data && typeof data.pct === 'number') {
+            document.getElementById('last-simulado-date').textContent = data.date || '';
+            document.getElementById('last-simulado-pct').textContent = data.pct + '%';
+            document.getElementById('last-simulado-corrects').textContent = data.corrects;
+            document.getElementById('last-simulado-wrongs').textContent = data.wrongs;
+            document.getElementById('last-simulado-badge').textContent = data.pct + '%';
+            
+            const badge = document.getElementById('last-simulado-badge');
+            if (data.pct < 40) {
+                badge.style.borderColor = 'var(--cor-dificil)';
+                badge.style.color = 'var(--cor-dificil)';
+            } else if (data.pct < 70) {
+                badge.style.borderColor = 'var(--cor-razoavel)';
+                badge.style.color = 'var(--cor-razoavel)';
+            } else {
+                badge.style.borderColor = 'var(--cor-facil)';
+                badge.style.color = 'var(--cor-facil)';
+            }
+
+            card.classList.remove('hidden');
         } else {
             card.classList.add('hidden');
         }
     }
+
+    window.addEventListener('janatomy:stats-updated', () => {
+        loadLastSimuladoResult();
+        const notesText = document.getElementById('anotacoes-texto');
+        if (lastSelectedStructureId && notesText && document.activeElement !== notesText && typeof Tracker !== 'undefined' && Tracker.getNote) {
+            const cloudNote = Tracker.getNote(lastSelectedStructureId, MODULE_KEY);
+            if (cloudNote) notesText.value = cloudNote;
+        }
+    });
 
     // ==========================================
     // EXPERIÊNCIA NATIVA MOBILE (CAIXAS COMPACTAS, AMPLIAR IMAGEM, FLASHCARDS 1-POR-1, BOTTOM NAV)

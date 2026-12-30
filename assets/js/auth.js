@@ -123,8 +123,8 @@ const Auth = (function() {
 
         const metaId = currentUser?.user_metadata?.avatar_id;
         const metaBg = currentUser?.user_metadata?.avatar_bg;
-        const chosenId = saved?.avatarId || metaId || highest.id;
-        const chosenBg = saved?.bgId || metaBg || (document.body?.classList.contains('dark-mode') ? 'crimson' : 'teal');
+        const chosenId = metaId || saved?.avatarId || highest.id;
+        const chosenBg = metaBg || saved?.bgId || (document.body?.classList.contains('dark-mode') ? 'crimson' : 'teal');
 
         const avObj = SKELETON_AVATARS.find(a => a.id === chosenId);
         const validAv = (avObj && isAvatarUnlocked(avObj, xp, stats)) ? avObj : highest;
@@ -351,11 +351,15 @@ const Auth = (function() {
         // 2. Tentar atualizar/sincronizar dados em segundo plano no Supabase sem bloquear o carregamento nem deslogar o aluno
         checkSession().then(() => {
             renderHeaderUserUI();
-            if (typeof Tracker !== 'undefined') {
-                Tracker.loadStatsFromSupabase().then(() => {
-                    Tracker.syncToSupabase(Tracker.getStats());
+            if (typeof Tracker !== 'undefined' && Tracker.loadStatsFromSupabase) {
+                Tracker.loadStatsFromSupabase(true).then(() => {
+                    renderHeaderUserUI();
                 });
             }
+        });
+
+        window.addEventListener('janatomy:stats-updated', () => {
+            renderHeaderUserUI();
         });
     });
 
@@ -368,8 +372,8 @@ const Auth = (function() {
             const isNested = path.includes('/paginas/sist_');
             const isSubfolder = path.includes('/paginas/');
             link.href = isNested
-                ? '../../assets/css/auth-dashboard.css?v=3.0'
-                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=3.0' : 'assets/css/auth-dashboard.css?v=3.0');
+                ? '../../assets/css/auth-dashboard.css?v=3.1'
+                : (isSubfolder ? '../assets/css/auth-dashboard.css?v=3.1' : 'assets/css/auth-dashboard.css?v=3.1');
             document.head.appendChild(link);
         }
     }
@@ -403,6 +407,14 @@ const Auth = (function() {
                         matricula: u.user_metadata?.matricula || ''
                     };
                     localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+                    if (u.user_metadata?.avatar_id || u.user_metadata?.avatar_bg) {
+                        try {
+                            localStorage.setItem(getAvatarStorageKey(), JSON.stringify({
+                                avatarId: u.user_metadata.avatar_id || null,
+                                bgId: u.user_metadata.avatar_bg || null
+                            }));
+                        } catch (e) {}
+                    }
                 }
             } catch (err) {
                 console.warn("Erro ao checar sessão Supabase:", err);
@@ -716,7 +728,7 @@ const Auth = (function() {
         const m = document.getElementById('auth-modal-dashboard');
         await loadChartJS();
         if (typeof Tracker !== 'undefined' && Tracker.loadStatsFromSupabase) {
-            await Tracker.loadStatsFromSupabase();
+            await Tracker.loadStatsFromSupabase(true);
         }
         renderDashboardContent();
         if (m) {
@@ -772,6 +784,14 @@ const Auth = (function() {
                 matricula: u.user_metadata?.matricula || cleanMat
             };
             localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+            if (u.user_metadata?.avatar_id || u.user_metadata?.avatar_bg) {
+                try {
+                    localStorage.setItem(getAvatarStorageKey(), JSON.stringify({
+                        avatarId: u.user_metadata.avatar_id || null,
+                        bgId: u.user_metadata.avatar_bg || null
+                    }));
+                } catch (err) {}
+            }
         } else {
             // Fallback Local
             currentUser = { 
@@ -784,11 +804,12 @@ const Auth = (function() {
         }
 
         closeAllModals();
+        if (typeof Tracker !== 'undefined' && Tracker.loadStatsFromSupabase) {
+            if (Tracker.clearHydrationState) Tracker.clearHydrationState();
+            await Tracker.loadStatsFromSupabase(true);
+        }
         renderHeaderUserUI();
         showToast("Login realizado com sucesso!", "success");
-        if (typeof Tracker !== 'undefined') {
-            Tracker.syncToSupabase(Tracker.getStats());
-        }
     }
 
     // Handler do formulário de cadastro com LOGIN AUTOMÁTICO INSTANTÂNEO
@@ -914,14 +935,22 @@ const Auth = (function() {
 
         localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
         closeAllModals();
+        if (typeof Tracker !== 'undefined' && Tracker.loadStatsFromSupabase) {
+            if (Tracker.clearHydrationState) Tracker.clearHydrationState();
+            await Tracker.loadStatsFromSupabase(true);
+        }
         renderHeaderUserUI();
         showToast(`Conta cadastrada e logada com sucesso! Matrícula: <strong>${cleanMat}</strong>.`, "success");
     }
 
     function logout(isIdle = false) {
-        // Limpeza apenas dos tokens de sessão sem apagar as estatísticas acumuladas do aluno
+        // Limpar tokens de sessão e caches compartilhados sem apagar dados salvos na nuvem
         localStorage.removeItem(STORAGE_KEY_USER);
         localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
+        localStorage.removeItem('simulado-last-score');
+        if (typeof Tracker !== 'undefined' && Tracker.clearHydrationState) {
+            Tracker.clearHydrationState();
+        }
         sessionStorage.clear();
 
         try {
@@ -983,6 +1012,9 @@ const Auth = (function() {
         `;
 
         const currentWeekId = (typeof Tracker !== 'undefined' && Tracker.getWeekId) ? Tracker.getWeekId() : '';
+        if (typeof Tracker !== 'undefined' && Tracker.loadStatsFromSupabase) {
+            await Tracker.loadStatsFromSupabase(true);
+        }
         const userStats = (typeof Tracker !== 'undefined') ? Tracker.getStats() : null;
 
         let leaderboardData = [];
@@ -990,7 +1022,7 @@ const Auth = (function() {
             try {
                 const { data, error } = await supabaseClient
                     .from('user_stats')
-                    .select('user_id, name, matricula, study_time_seconds, simulados_correct, flashcards_correct, weekly_week_id, weekly_simulados_correct, weekly_simulados_wrong, weekly_simulados_total_done, weekly_simulados_total_time_seconds, weekly_flashcards_correct, weekly_flashcards_wrong')
+                    .select('user_id, email, name, matricula, study_time_seconds, simulados_total_done, simulados_correct, simulados_total_time_seconds, flashcards_correct, weekly_week_id, weekly_simulados_correct, weekly_simulados_wrong, weekly_simulados_total_done, weekly_simulados_total_time_seconds, weekly_flashcards_correct, weekly_flashcards_wrong')
                     .limit(50);
                 
                 if (data && !error) {
