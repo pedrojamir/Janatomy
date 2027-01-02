@@ -1091,13 +1091,13 @@ html.dark-mode .btn-hint {
     }
 
     body.mobile-flash-deck-active .marker.deck-target .marker-dot {
-        width: 24px !important;
-        height: 24px !important;
+        width: 16px !important;
+        height: 16px !important;
         border-radius: 50% !important;
         background: var(--accent) !important;
-        border: 2.5px solid #FFFFFF !important;
+        border: 2px solid #FFFFFF !important;
         color: #FFFFFF !important;
-        font-size: 0.8rem !important;
+        font-size: 0.65rem !important;
         font-weight: 800 !important;
         display: flex !important;
         align-items: center !important;

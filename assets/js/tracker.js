@@ -323,6 +323,7 @@ const Tracker = (function() {
 
         const runLoad = (async () => {
             try {
+                try { await cloudOpQueue; } catch (qErr) {}
                 const { row, error } = await fetchCloudRow(user.id);
                 if (error) {
                     console.warn("Aviso ao carregar estatísticas da nuvem:", error.message || error);
@@ -541,6 +542,81 @@ const Tracker = (function() {
         });
     }
 
+    // Registrar cada carta de Flashcard respondida em tempo real (evita perda se o aluno sair antes do fim do baralho)
+    function recordFlashcardAnswer(structureName, isCorrect, options = {}) {
+        const {
+            isFirstInSession = false,
+            moduleKey = 'sist_cardiovascular/face-diafragmatica',
+            moduleTitle = 'Face Diafragmática'
+        } = options;
+        const ok = Boolean(isCorrect);
+        const weekId = getWeekId();
+
+        return enqueueCloudMutation((stats) => {
+            if (isFirstInSession) {
+                stats.flashcards.totalUsed = (stats.flashcards.totalUsed || 0) + 1;
+            }
+            if (ok) {
+                stats.flashcards.totalCorrect = (stats.flashcards.totalCorrect || 0) + 1;
+            } else {
+                stats.flashcards.totalWrong = (stats.flashcards.totalWrong || 0) + 1;
+            }
+
+            if (!stats.weekly || stats.weekly.weekId !== weekId) {
+                stats.weekly = getDefaultWeekly(weekId);
+            }
+            if (ok) {
+                stats.weekly.flashcardsCorrect = (stats.weekly.flashcardsCorrect || 0) + 1;
+            } else {
+                stats.weekly.flashcardsWrong = (stats.weekly.flashcardsWrong || 0) + 1;
+            }
+
+            if (!stats.modules[moduleKey]) {
+                stats.modules[moduleKey] = getDefaultModule(moduleKey, moduleTitle);
+            }
+            const mod = stats.modules[moduleKey];
+            if (isFirstInSession) {
+                mod.flashcardsUsed = (mod.flashcardsUsed || 0) + 1;
+            }
+
+            if (structureName) {
+                if (!mod.structureStats) mod.structureStats = {};
+                if (!mod.structureStats[structureName]) {
+                    mod.structureStats[structureName] = { name: structureName, correct: 0, total: 0, pct: 0 };
+                }
+                const st = mod.structureStats[structureName];
+                st.total += 1;
+                if (ok) st.correct += 1;
+                st.pct = Math.round((st.correct / st.total) * 100);
+            }
+        });
+    }
+
+    // Atualizar o melhor aproveitamento/conclusão ao concluir um baralho completo gravado carta a carta
+    function finalizeFlashcardSession(correct, wrong, moduleKey = 'sist_cardiovascular/face-diafragmatica', moduleTitle = 'Face Diafragmática') {
+        const c = Number(correct) || 0;
+        const w = Number(wrong) || 0;
+        const total = c + w;
+        if (total <= 0) return Promise.resolve(getStats());
+
+        return enqueueCloudMutation((stats) => {
+            if (!stats.modules[moduleKey]) {
+                stats.modules[moduleKey] = getDefaultModule(moduleKey, moduleTitle);
+            }
+            const mod = stats.modules[moduleKey];
+            const flashPct = Math.round((c / total) * 100);
+            if (total >= 7 && c === total) {
+                mod.bestFlashcardPct = 100;
+            } else {
+                const partialPct = Math.min(99, flashPct);
+                if (partialPct > (mod.bestFlashcardPct || 0)) {
+                    mod.bestFlashcardPct = partialPct;
+                }
+            }
+            mod.completed = ((mod.bestFlashcardPct || 0) === 100 && (mod.bestSimuladoPct || 0) === 100);
+        });
+    }
+
     // Registrar resultado de Simulado com o tempo exato gasto
     function recordSimuladoResult(correct, wrong, pct, moduleKey = 'sist_cardiovascular/face-diafragmatica', moduleTitle = 'Face Diafragmática', timeSpentSeconds = 0) {
         const c = Number(correct) || 0;
@@ -704,6 +780,8 @@ const Tracker = (function() {
         getWeekId: getWeekId,
         loadStatsFromSupabase: loadStatsFromSupabase,
         recordFlashcardSession: recordFlashcardSession,
+        recordFlashcardAnswer: recordFlashcardAnswer,
+        finalizeFlashcardSession: finalizeFlashcardSession,
         recordSimuladoResult: recordSimuladoResult,
         getLastSimulado: getLastSimulado,
         getNote: getNote,

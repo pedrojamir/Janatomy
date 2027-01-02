@@ -1813,6 +1813,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let mDeckAnswered = false;
     let mDeckRevealed = false;
     let mDeckIsRetry = false;
+    let mDeckSessionStarted = false;
 
     function collectDeckItems(customSubset = null) {
         if (Array.isArray(customSubset) && customSubset.length > 0) {
@@ -1835,6 +1836,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function startMobileFlashcardDeck(customSubset = null) {
         mDeckIsRetry = Array.isArray(customSubset) && customSubset.length > 0;
+        mDeckSessionStarted = false;
         mDeck = collectDeckItems(customSubset).sort(() => Math.random() - 0.5);
         mDeckIdx = 0;
         mDeckCorrect = 0;
@@ -1854,6 +1856,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
         renderMobileFlashcardCard();
+    }
+
+    function recordLiveMobileCard(itemName, isOk) {
+        if (typeof Tracker !== 'undefined' && Tracker.recordFlashcardAnswer) {
+            Tracker.recordFlashcardAnswer(itemName, isOk, {
+                isFirstInSession: !mDeckSessionStarted,
+                moduleKey: MODULE_KEY,
+                moduleTitle: 'Face Diafragmática'
+            });
+            mDeckSessionStarted = true;
+        }
     }
 
     function exitMobileFlashcardDeck() {
@@ -1956,16 +1969,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
                 area.querySelectorAll('.mflash-grade-btn').forEach(gBtn => {
                     gBtn.addEventListener('click', () => {
+                        if (mDeckAnswered) return;
+                        mDeckAnswered = true;
                         const grade = gBtn.dataset.grade;
                         if (grade === 'ok') {
                             mDeckCorrect++;
                             mDeckStructDetails[item.name] = true;
                             highlightDeckMarker(item.id, 'deck-correct');
+                            recordLiveMobileCard(item.name, true);
                         } else {
                             mDeckWrong++;
                             mDeckStructDetails[item.name] = false;
                             if (!mDeckWrongItems.some(w => w.id === item.id)) mDeckWrongItems.push(item);
                             highlightDeckMarker(item.id, 'deck-wrong');
+                            recordLiveMobileCard(item.name, false);
                         }
                         setTimeout(() => {
                             mDeckIdx++;
@@ -2014,6 +2031,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 mDeckCorrect++;
                 mDeckStructDetails[item.name] = true;
                 highlightDeckMarker(item.id, 'deck-correct');
+                recordLiveMobileCard(item.name, true);
                 feedbackSlot.className = 'mflash-feedback correct';
                 feedbackSlot.innerHTML = `Correto — <strong>${escapeMobileHtml(item.name)}</strong>`;
             } else {
@@ -2021,6 +2039,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 mDeckStructDetails[item.name] = false;
                 if (!mDeckWrongItems.some(w => w.id === item.id)) mDeckWrongItems.push(item);
                 highlightDeckMarker(item.id, 'deck-wrong');
+                recordLiveMobileCard(item.name, false);
                 feedbackSlot.className = 'mflash-feedback wrong';
                 feedbackSlot.innerHTML = `Gabarito: <strong>${escapeMobileHtml(item.name)}</strong><br><span style="font-weight:500;opacity:0.9;">${escapeMobileHtml(item.info)}</span>`;
             }
@@ -2058,13 +2077,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const pct = total > 0 ? Math.round((mDeckCorrect / total) * 100) : 0;
 
         if (!mDeckIsRetry && typeof Tracker !== 'undefined' && total > 0) {
-            Tracker.recordFlashcardSession(
-                mDeckCorrect,
-                mDeckWrong,
-                'sist_cardiovascular/face-diafragmatica',
-                'Face Diafragmática',
-                mDeckStructDetails
-            );
+            if (Tracker.finalizeFlashcardSession) {
+                Tracker.finalizeFlashcardSession(mDeckCorrect, mDeckWrong, MODULE_KEY, 'Face Diafragmática');
+            } else {
+                Tracker.recordFlashcardSession(mDeckCorrect, mDeckWrong, MODULE_KEY, 'Face Diafragmática', mDeckStructDetails);
+            }
         }
 
         mobileFlashDeckEl.innerHTML = `
