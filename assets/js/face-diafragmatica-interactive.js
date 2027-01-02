@@ -54,6 +54,15 @@ document.addEventListener('DOMContentLoaded', function() {
             const label = m.querySelector('.marker-label');
             applyLabelSizeStyles(label);
                         
+            const dotEl = m.querySelector('.marker-dot');
+            if (dotEl) {
+                dotEl.addEventListener('pointerdown', (e) => {
+                    if (currentMode !== 'study') return;
+                    e.stopPropagation();
+                    focusStructureDetails(m.id);
+                });
+            }
+
             // --- ATIVAÇÃO DOS EFEITOS DE HOVER ---
             label.addEventListener('pointerenter', () => m.classList.add('highlight'));
             label.addEventListener('pointerleave', () => m.classList.remove('highlight'));
@@ -70,6 +79,24 @@ document.addEventListener('DOMContentLoaded', function() {
         updateAllLines();
         loadLastSimuladoResult();
         scheduleAutoTour();
+    }
+
+    function focusStructureDetails(id) {
+        if (!id) return;
+        const link = document.querySelector(`.checklist a[data-target="${id}"]`);
+        if (link) {
+            const infoPanel = document.getElementById('info-panel');
+            const infoTitle = document.getElementById('info-title');
+            const infoText = document.getElementById('info-text');
+            if (infoPanel && infoTitle && infoText) {
+                infoPanel.classList.remove('hidden');
+                infoTitle.textContent = link.textContent;
+                infoText.textContent = link.dataset.info || '';
+            }
+        }
+        if (typeof window.updateClinicalCorrelation === 'function') {
+            window.updateClinicalCorrelation(id);
+        }
     }
 
     function updateLabelPosition(id) {
@@ -168,13 +195,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function startDrag(e) {
         if (currentMode !== 'study') return;
-        isDragging = true; 
         currentLabel = e.target.closest('.marker-label');
         if (!currentLabel) return;
+        const id = currentLabel.parentElement.id;
+
+        // Exibe imediatamente a descrição clínica e anotações da estrutura arrastada/tocada
+        focusStructureDetails(id);
+
+        isDragging = true; 
         currentLabel.setPointerCapture(e.pointerId);
         currentLabel.classList.add('dragging');
         startX = e.clientX; startY = e.clientY;
-        const id = currentLabel.parentElement.id;
         initialTransform = { ...labelTransforms[id] };
         
         // Cache bounding client rects here as they don't change during drag
@@ -183,6 +214,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         currentLabel.addEventListener('pointermove', onDrag);
         currentLabel.addEventListener('pointerup', stopDrag);
+        currentLabel.addEventListener('pointercancel', stopDrag);
     }
 
     function onDrag(e) {
@@ -243,9 +275,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!currentLabel) return;
         currentLabel.classList.remove('dragging');
         isDragging = false; 
-        currentLabel.releasePointerCapture(e.pointerId);
+        try { currentLabel.releasePointerCapture(e.pointerId); } catch (err) {}
         currentLabel.removeEventListener('pointermove', onDrag);
         currentLabel.removeEventListener('pointerup', stopDrag);
+        currentLabel.removeEventListener('pointercancel', stopDrag);
     }
 
     // --- PROGRESSO E AÇÕES RÁPIDAS DO MENU LATERAL ---

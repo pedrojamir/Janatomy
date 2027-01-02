@@ -128,6 +128,15 @@ document.addEventListener('DOMContentLoaded', function() {
             
             const label = m.querySelector('.marker-label');
             
+            const dotEl = m.querySelector('.marker-dot');
+            if (dotEl) {
+                dotEl.addEventListener('pointerdown', (e) => {
+                    if (currentMode !== 'study') return;
+                    e.stopPropagation();
+                    focusStructureDetails(m.id);
+                });
+            }
+
             // Ativação dos efeitos de hover
             label.addEventListener('pointerenter', () => m.classList.add('highlight'));
             label.addEventListener('pointerleave', () => m.classList.remove('highlight'));
@@ -146,6 +155,17 @@ document.addEventListener('DOMContentLoaded', function() {
         updateAllLines();
         loadLastSimuladoResult();
         bindInteractiveEvents();
+    }
+
+    function focusStructureDetails(id) {
+        if (!id) return;
+        const link = document.querySelector(`.checklist a[data-target="${id}"]`);
+        if (link && infoPanel && infoTitle && infoText) {
+            infoPanel.classList.remove('hidden');
+            infoTitle.textContent = link.textContent;
+            infoText.textContent = link.dataset.info || '';
+        }
+        updateClinicalCorrelation(id);
     }
 
     function updateLabelPosition(id) {
@@ -242,13 +262,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function startDrag(e) {
         if (currentMode !== 'study') return;
-        isDragging = true; 
         currentLabel = e.target.closest('.marker-label');
         if (!currentLabel) return;
+        const id = currentLabel.parentElement.id;
+
+        focusStructureDetails(id);
+
+        isDragging = true; 
         currentLabel.setPointerCapture(e.pointerId);
         currentLabel.classList.add('dragging');
         startX = e.clientX; startY = e.clientY;
-        const id = currentLabel.parentElement.id;
         initialTransform = { ...labelTransforms[id] };
         
         cachedRBound = boundary.getBoundingClientRect();
@@ -256,6 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         currentLabel.addEventListener('pointermove', onDrag);
         currentLabel.addEventListener('pointerup', stopDrag);
+        currentLabel.addEventListener('pointercancel', stopDrag);
     }
 
     function onDrag(e) {
@@ -307,9 +331,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!currentLabel) return;
         currentLabel.classList.remove('dragging');
         isDragging = false; 
-        currentLabel.releasePointerCapture(e.pointerId);
+        try { currentLabel.releasePointerCapture(e.pointerId); } catch (err) {}
         currentLabel.removeEventListener('pointermove', onDrag);
         currentLabel.removeEventListener('pointerup', stopDrag);
+        currentLabel.removeEventListener('pointercancel', stopDrag);
     }
 
     // --- INTERAÇÕES DO CHECKLIST E ABAS ---
